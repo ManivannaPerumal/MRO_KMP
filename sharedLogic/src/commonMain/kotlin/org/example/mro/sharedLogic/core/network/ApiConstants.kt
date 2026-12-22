@@ -63,7 +63,8 @@ object ApiConstants {
     const val CREATE_ENQUIRY = "$BASE_URL/api/v1/create-enquiry"
     const val SUBSCRIPTION_PLANS = "$BASE_URL/api/v1/subscription/seller/plans"
     const val CREATE_SUBSCRIPTION = "$BASE_URL/api/v1/subscription/seller/create"
-    const val ACTIVE_SUBSCRIPTION = "$BASE_URL/api/v1/subscription/seller/active"
+    const val ACTIVE_SUBSCRIPTION = "$BASE_URL/api/v1/subscription/seller/active/"
+    const val UNREAD_NOTIFICATIONS = "$BASE_URL/api/v1/unread-notification-list/"
 
     // Chat endpoints
     const val SEND_MESSAGE = "$BASE_URL/api/v1/chat/send-message"

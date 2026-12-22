@@ -8,14 +8,21 @@ data class HomeUiState(
     val homePageData: HomePageData = HomePageData(),
     val searchQuery: String = "",
     val selectedCategoryId: String? = null,
+    val isCategoriesExpanded: Boolean = false,
+    val selectedCountryName: String = "Global",
+    val selectedCountryCode: String = "91",
+    val unreadNotificationsCount: Int = 0,
+    val unreadChatsCount: Int = 0,
     val error: String? = null
 )
 
 sealed interface HomeUiIntent {
     data object LoadHomeData : HomeUiIntent
     data object RefreshHomeData : HomeUiIntent
+    data object ToggleCategoriesExpand : HomeUiIntent
     data class OnSearchQueryChanged(val query: String) : HomeUiIntent
     data class SelectCategory(val categoryId: String) : HomeUiIntent
+    data class SelectCountry(val countryName: String, val countryCode: String, val currencyCode: String) : HomeUiIntent
     data object ClearError : HomeUiIntent
 }
 

@@ -3,8 +3,7 @@ package org.example.mro.sharedLogic.di
 import org.example.mro.sharedLogic.feature.home.data.remote.HomeRemoteDataSource
 import org.example.mro.sharedLogic.feature.home.data.repository.HomeRepositoryImpl
 import org.example.mro.sharedLogic.feature.home.domain.repository.HomeRepository
-import org.example.mro.sharedLogic.feature.home.domain.usecase.GetCategoryMasterUseCase
-import org.example.mro.sharedLogic.feature.home.domain.usecase.GetHomePageDataUseCase
+import org.example.mro.sharedLogic.feature.home.domain.usecase.*
 import org.example.mro.sharedLogic.feature.home.presentation.HomeViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -17,6 +16,9 @@ val homeModule = module {
 
     factoryOf(::GetHomePageDataUseCase)
     factoryOf(::GetCategoryMasterUseCase)
+    factoryOf(::GetUnreadNotificationsCountUseCase)
+    factoryOf(::GetUnreadChatsCountUseCase)
+    factoryOf(::GetActiveSubscriptionUseCase)
 
     factoryOf(::HomeViewModel)
 }

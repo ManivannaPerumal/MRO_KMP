@@ -2,6 +2,7 @@ package org.example.mro
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.Composable
@@ -16,10 +17,20 @@ import org.example.mro.ui.navigation.productNavGraph
 import org.example.mro.ui.navigation.rememberNavigator
 import org.example.mro.ui.navigation.splashNavGraph
 import org.example.mro.ui.theme.MROTheme
+import android.graphics.Color as AndroidColor
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(
+                AndroidColor.TRANSPARENT,
+                AndroidColor.TRANSPARENT
+            ),
+            navigationBarStyle = SystemBarStyle.light(
+                AndroidColor.TRANSPARENT,
+                AndroidColor.TRANSPARENT
+            )
+        )
         super.onCreate(savedInstanceState)
         setContent {
             MROTheme {

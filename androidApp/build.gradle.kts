@@ -33,6 +33,8 @@ dependencies {
     implementation(libs.koin.compose.viewmodel)
 
     implementation(libs.coil.compose)
+    implementation(libs.coil.network.ktor3)
+    implementation("io.coil-kt.coil3:coil-network-okhttp:3.1.0")
 
     implementation(libs.compose.uiToolingPreview)
     debugImplementation(libs.compose.uiTooling)
