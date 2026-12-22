@@ -19,6 +19,9 @@ val authModule = module {
     factoryOf(::LoginUseCase)
     factoryOf(::RegisterUserUseCase)
     factoryOf(::CheckUserExistUseCase)
+    factoryOf(::GetCountryCodesUseCase)
+    factoryOf(::ChangePasswordUseCase)
+    factoryOf(::LogoutUseCase)
 
     factoryOf(::AuthViewModel)
 }
