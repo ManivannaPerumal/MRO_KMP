@@ -2,7 +2,13 @@ package org.example.mro.ui.screens
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.*
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -12,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -19,18 +26,20 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.Chat
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.ArrowDropUp
-import androidx.compose.material.icons.filled.Chat
-import androidx.compose.material.icons.filled.ExitToApp
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +64,11 @@ import org.example.mro.sharedLogic.feature.home.domain.model.*
 import org.example.mro.sharedLogic.feature.home.presentation.HomeUiIntent
 import org.example.mro.sharedLogic.feature.home.presentation.HomeUiState
 import org.example.mro.sharedLogic.feature.home.presentation.HomeViewModel
+import org.example.mro.sharedLogic.resources.Res
+import org.example.mro.sharedLogic.resources.*
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.example.mro.ui.components.MRCard
+import org.jetbrains.compose.resources.stringResource
 import org.example.mro.ui.theme.LightGrey
 import org.example.mro.ui.theme.MROTheme
 import org.example.mro.ui.theme.TextColor
@@ -70,7 +84,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel(),
     authViewModel: AuthViewModel = koinViewModel()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showCountryDialog by remember { mutableStateOf(false) }
 
     HomeScreenContent(
@@ -105,10 +119,10 @@ fun HomeScreenContent(
     if (showCountryDialog) {
         AlertDialog(
             onDismissRequest = { onShowCountryDialogChange(false) },
-            title = { Text("Select Country & Currency", fontWeight = FontWeight.Bold) },
+            title = { Text(stringResource(Res.string.location_title), fontWeight = FontWeight.Bold) },
             text = {
                 Column {
-                    Text("Choose location preference:")
+                    Text(stringResource(Res.string.location_subtitle))
                     Spacer(modifier = Modifier.height(12.dp))
                     listOf(
                         Triple("Global", "IN", "USD"),
@@ -135,7 +149,7 @@ fun HomeScreenContent(
             },
             confirmButton = {
                 TextButton(onClick = { onShowCountryDialogChange(false) }) {
-                    Text("Close")
+                    Text(stringResource(Res.string.close))
                 }
             }
         )
@@ -151,12 +165,12 @@ fun HomeScreenContent(
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.logo),
-                            contentDescription = "Logo",
+                            contentDescription = stringResource(Res.string.app_name),
                             modifier = Modifier.size(36.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "MRO",
+                            text = stringResource(Res.string.app_name),
                             fontSize = 18.sp,
                             fontWeight = FontWeight.Bold,
                             color = Color.White
@@ -167,12 +181,17 @@ fun HomeScreenContent(
                     IconButton(onClick = onOpenDrawer) {
                         Icon(
                             imageVector = Icons.Default.Menu,
-                            contentDescription = "Menu",
+                            contentDescription = stringResource(Res.string.cd_menu),
                             tint = Color.White
                         )
                     }
                 },
                 actions = {
+                    val notifToastText = stringResource(Res.string.toast_notifications)
+                    val msgToastText = stringResource(Res.string.toast_messages)
+                    val shareMsgPrefix = stringResource(Res.string.share_message_prefix)
+                    val shareTitle = stringResource(Res.string.share_chooser_title)
+
                     CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides 0.dp) {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -184,7 +203,7 @@ fun HomeScreenContent(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Search,
-                                    contentDescription = "Search",
+                                    contentDescription = stringResource(Res.string.cd_search),
                                     tint = Color.White
                                 )
                             }
@@ -195,7 +214,7 @@ fun HomeScreenContent(
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.LocationOn,
-                                    contentDescription = "Location",
+                                    contentDescription = stringResource(Res.string.cd_location),
                                     tint = Color.White
                                 )
                             }
@@ -209,13 +228,13 @@ fun HomeScreenContent(
                             ) {
                                 IconButton(
                                     onClick = {
-                                        Toast.makeText(context, "Notifications", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, notifToastText, Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Default.Notifications,
-                                        contentDescription = "Notifications",
+                                        contentDescription = stringResource(Res.string.cd_notifications),
                                         tint = Color.White
                                     )
                                 }
@@ -230,13 +249,13 @@ fun HomeScreenContent(
                             ) {
                                 IconButton(
                                     onClick = {
-                                        Toast.makeText(context, "Messages", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, msgToastText, Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.size(36.dp)
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Default.Chat,
-                                        contentDescription = "Chat",
+                                        imageVector = Icons.AutoMirrored.Filled.Chat,
+                                        contentDescription = stringResource(Res.string.cd_chat),
                                         tint = Color.White
                                     )
                                 }
@@ -246,17 +265,17 @@ fun HomeScreenContent(
                                 onClick = {
                                     val appLink = uiState.homePageData.appLink.ifBlank { "https://play.google.com/store/apps/details?id=org.example.mro" }
                                     val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                        putExtra(Intent.EXTRA_TEXT, "Check out MRO Marketplace: $appLink")
+                                        putExtra(Intent.EXTRA_TEXT, "$shareMsgPrefix$appLink")
                                         type = "text/plain"
                                     }
-                                    val shareIntent = Intent.createChooser(sendIntent, "Share MRO App")
+                                    val shareIntent = Intent.createChooser(sendIntent, shareTitle)
                                     context.startActivity(shareIntent)
                                 },
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Share,
-                                    contentDescription = "Share",
+                                    contentDescription = stringResource(Res.string.cd_share),
                                     tint = Color.White
                                 )
                             }
@@ -268,88 +287,170 @@ fun HomeScreenContent(
             )
         }
     ) { padding ->
-        if (uiState.isLoading) {
-            HomeScreenShimmer(modifier = Modifier.padding(padding))
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding)
-                    .background(Color(0xFFF8F9FA)),
-                contentPadding = PaddingValues(bottom = 24.dp)
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding)
+                .background(Color(0xFFF8F9FA))
+        ) {
+            // Pinned Offline Indicator Banner with Animated Visibility
+            AnimatedVisibility(
+                visible = uiState.isOfflineMode,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically()
             ) {
-                // Section 1: Banner Slider
-                if (uiState.homePageData.banners.isNotEmpty()) {
-                    item {
-                        Spacer(modifier = Modifier.height(5.dp))
-                        BannerSliderSection(banners = uiState.homePageData.banners)
-                        Spacer(modifier = Modifier.height(16.dp))
-                    }
-                }
-
-                // Section 2: Top Categories Grid (4-Column)
-                if (uiState.homePageData.categories.isNotEmpty()) {
-                    item {
-                        CategoriesGridSection(
-                            categories = uiState.homePageData.categories,
-                            isExpanded = uiState.isCategoriesExpanded,
-                            onToggleExpand = { onIntent(HomeUiIntent.ToggleCategoriesExpand) },
-                            onSelectCategory = { onNavigateToSearch(it.name) }
-                        )
-                        Spacer(modifier = Modifier.height(20.dp))
-                    }
-                }
-
-                // Section 3: New Products Horizontal List
-                if (uiState.homePageData.newProducts.isNotEmpty()) {
-                    item {
-                        SectionHeader(
-                            title = "New Products",
-                            onSeeAll = { onNavigateToSearch("New Products") }
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 6.dp),
+                    shape = RoundedCornerShape(8.dp),
+                    color = Color(0xFFFFF3CD),
+                    border = BorderStroke(1.dp, Color(0xFFFFEEBA))
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.weight(1f)
                         ) {
-                            items(uiState.homePageData.newProducts) { product ->
-                                ProductCardItem(
-                                    product = product,
-                                    onClick = { onNavigateToProductDetail(product.id) }
+                            Icon(
+                                imageVector = Icons.Default.Warning,
+                                contentDescription = stringResource(Res.string.cd_offline),
+                                tint = Color(0xFF856404),
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(Res.string.network_offline),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = Color(0xFF856404)
+                            )
+                        }
+
+                        TextButton(
+                            onClick = { onIntent(HomeUiIntent.RefreshHomeData) },
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
+                            modifier = Modifier.height(28.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Refresh,
+                                contentDescription = stringResource(Res.string.retry),
+                                tint = ThemeBlueColor,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = stringResource(Res.string.retry),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = ThemeBlueColor
+                            )
+                        }
+                    }
+                }
+            }
+
+            PullToRefreshBox(
+                isRefreshing = uiState.isRefreshing,
+                onRefresh = { onIntent(HomeUiIntent.RefreshHomeData) },
+                modifier = Modifier.fillMaxSize()
+            ) {
+                if (uiState.isLoading) {
+                    HomeScreenShimmer(modifier = Modifier.fillMaxSize())
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 24.dp)
+                    ) {
+                        // Section 1: Banner Slider
+                        if (uiState.homePageData.banners.isNotEmpty()) {
+                            item {
+                                Spacer(modifier = Modifier.height(5.dp))
+                                BannerSliderSection(banners = uiState.homePageData.banners)
+                                Spacer(modifier = Modifier.height(16.dp))
+                            }
+                        }
+
+                        // Section 2: Top Categories Grid (4-Column)
+                        if (uiState.homePageData.categories.isNotEmpty()) {
+                            item {
+                                CategoriesGridSection(
+                                    categories = uiState.homePageData.categories,
+                                    isExpanded = uiState.isCategoriesExpanded,
+                                    onToggleExpand = { onIntent(HomeUiIntent.ToggleCategoriesExpand) },
+                                    onSelectCategory = { onNavigateToSearch(it.name) }
                                 )
+                                Spacer(modifier = Modifier.height(20.dp))
                             }
                         }
-                        Spacer(modifier = Modifier.height(24.dp))
-                    }
-                }
 
-                // Section 4: Category-wise Product Sections
-                items(uiState.homePageData.categorySections) { section ->
-                    CategoryProductSection(
-                        section = section,
-                        onSeeAll = { onNavigateToSearch(section.categoryName) },
-                        onProductClick = { onNavigateToProductDetail(it) }
-                    )
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
-
-                // Section 5: Services Section
-                if (uiState.homePageData.services.isNotEmpty()) {
-                    item {
-                        SectionHeader(
-                            title = "Services",
-                            onSeeAll = { onNavigateToSearch("Services") }
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
-                        LazyRow(
-                            contentPadding = PaddingValues(horizontal = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            items(uiState.homePageData.services) { service ->
-                                ServiceCardItem(service = service)
+                        // Section 3: New Products Horizontal List
+                        if (uiState.homePageData.newProducts.isNotEmpty()) {
+                            item {
+                                SectionHeader(
+                                    title = stringResource(Res.string.new_products),
+                                    onSeeAll = { onNavigateToSearch("New Products") }
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    items(
+                                        items = uiState.homePageData.newProducts,
+                                        key = { product -> product.id }
+                                    ) { product ->
+                                        ProductCardItem(
+                                            product = product,
+                                            onClick = { onNavigateToProductDetail(product.id) }
+                                        )
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(24.dp))
                             }
                         }
-                        Spacer(modifier = Modifier.height(16.dp))
+
+                        // Section 4: Category-wise Product Sections
+                        items(
+                            items = uiState.homePageData.categorySections,
+                            key = { section -> section.categoryName }
+                        ) { section ->
+                            CategoryProductSection(
+                                section = section,
+                                onSeeAll = { onNavigateToSearch(section.categoryName) },
+                                onProductClick = { onNavigateToProductDetail(it) }
+                            )
+                            Spacer(modifier = Modifier.height(24.dp))
+                        }
+
+                        // Section 5: Services Section
+                        if (uiState.homePageData.services.isNotEmpty()) {
+                            item {
+                                SectionHeader(
+                                    title = stringResource(Res.string.services),
+                                    onSeeAll = { onNavigateToSearch("Services") }
+                                )
+                                Spacer(modifier = Modifier.height(8.dp))
+                                LazyRow(
+                                    contentPadding = PaddingValues(horizontal = 16.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    items(
+                                        items = uiState.homePageData.services,
+                                        key = { service -> service.id }
+                                    ) { service ->
+                                        ServiceCardItem(service = service)
+                                    }
+                                }
+                                Spacer(modifier = Modifier.height(16.dp))
+                            }
+                        }
                     }
                 }
             }
@@ -374,7 +475,7 @@ fun BannerSliderSection(banners: List<org.example.mro.sharedLogic.feature.home.d
         ) { page ->
             AsyncImage(
                 model = banners[page].imageUrl,
-                contentDescription = "Banner",
+                contentDescription = stringResource(Res.string.cd_banner),
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
                 onError = { println("[CoilImageError] Banner image failed: ${banners[page].imageUrl}, cause: ${it.result.throwable}") }
@@ -413,9 +514,13 @@ fun CategoriesGridSection(
         categories
     }
 
+    val showToggle = categories.size > 7
+    val allGridItemsCount = displayCategories.size + if (showToggle) 1 else 0
+    val rows = (allGridItemsCount + 3) / 4
+
     Column(modifier = Modifier.padding(horizontal = 16.dp)) {
         Text(
-            text = "Top Categories",
+            text = stringResource(Res.string.top_categories),
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = TextColor
@@ -423,51 +528,65 @@ fun CategoriesGridSection(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 4-Column Grid
-        LazyVerticalGrid(
-            columns = GridCells.Fixed(4),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.heightIn(max = if (isExpanded) 500.dp else 220.dp),
-            userScrollEnabled = false
+        // 4-Column Grid Rows with Smooth Animated Content Expansion
+        Column(
+            modifier = Modifier.animateContentSize(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                )
+            ),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            itemsIndexed(displayCategories) { _, category ->
-                CategoryGridItem(category = category) {
-                    onSelectCategory(category)
-                }
-            }
-
-            // Expand/Collapse Toggle Button Item
-            if (categories.size > 7) {
-                item {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(12.dp))
-                            .clickable { onToggleExpand() }
-                            .padding(6.dp)
-                    ) {
-                        Surface(
-                            modifier = Modifier.size(50.dp),
-                            shape = RoundedCornerShape(12.dp),
-                            color = LightGrey
+            for (rowIndex in 0 until rows) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    for (colIndex in 0 until 4) {
+                        val itemIndex = rowIndex * 4 + colIndex
+                        Box(
+                            modifier = Modifier.weight(1f),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
-                                    contentDescription = if (isExpanded) "Less" else "More",
-                                    tint = TextColor,
-                                    modifier = Modifier.size(32.dp)
-                                )
+                            if (itemIndex < displayCategories.size) {
+                                val category = displayCategories[itemIndex]
+                                CategoryGridItem(category = category) {
+                                    onSelectCategory(category)
+                                }
+                            } else if (showToggle && itemIndex == displayCategories.size) {
+                                // Expand / Collapse Toggle Item
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .clickable { onToggleExpand() }
+                                        .padding(4.dp)
+                                ) {
+                                    Surface(
+                                        modifier = Modifier.size(50.dp),
+                                        shape = RoundedCornerShape(8.dp),
+                                        color = LightGrey
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Icon(
+                                                imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
+                                                contentDescription = if (isExpanded) "Less" else "More",
+                                                tint = TextColor,
+                                                modifier = Modifier.size(32.dp)
+                                            )
+                                        }
+                                    }
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = if (isExpanded) stringResource(Res.string.see_less) else stringResource(Res.string.see_more),
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        color = TextColor
+                                    )
+                                }
                             }
                         }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = if (isExpanded) "Less" else "More",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = TextColor
-                        )
                     }
                 }
             }
@@ -480,13 +599,13 @@ fun CategoryGridItem(category: Category, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(8.dp))
             .clickable { onClick() }
             .padding(4.dp)
     ) {
         Surface(
             modifier = Modifier.size(50.dp),
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(8.dp),
             color = LightGrey
         ) {
             AsyncImage(
@@ -531,7 +650,7 @@ fun SectionHeader(title: String, onSeeAll: () -> Unit) {
             modifier = Modifier.clickable { onSeeAll() }
         ) {
             Text(
-                text = "See all",
+                text = stringResource(Res.string.see_all),
                 fontSize = 13.sp,
                 fontWeight = FontWeight.Bold,
                 color = TextColor
@@ -545,7 +664,7 @@ fun SectionHeader(title: String, onSeeAll: () -> Unit) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                        contentDescription = "See All",
+                        contentDescription = stringResource(Res.string.cd_see_all),
                         tint = Color.White,
                         modifier = Modifier.size(14.dp)
                     )
@@ -559,21 +678,16 @@ fun SectionHeader(title: String, onSeeAll: () -> Unit) {
 fun ProductCardItem(product: ProductSummary, onClick: () -> Unit) {
     var isFav by remember { mutableStateOf(product.favourite == 1) }
 
-    Card(
-        modifier = Modifier
-            .width(160.dp)
-            .clickable { onClick() },
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    MRCard(
+        modifier = Modifier.width(160.dp),
+        onClick = onClick
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(110.dp)
-                    .clip(RoundedCornerShape(8.dp))
-            ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(110.dp)
+                .clip(RoundedCornerShape(8.dp))
+        ) {
                 AsyncImage(
                     model = product.imageUrl,
                     contentDescription = product.name,
@@ -590,7 +704,7 @@ fun ProductCardItem(product: ProductSummary, onClick: () -> Unit) {
                 ) {
                     Icon(
                         imageVector = if (isFav) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
-                        contentDescription = "Favorite",
+                        contentDescription = stringResource(Res.string.cd_favorite),
                         tint = if (isFav) Color.Red else Color.Gray
                     )
                 }
@@ -626,7 +740,6 @@ fun ProductCardItem(product: ProductSummary, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
-        }
     }
 }
 
@@ -643,7 +756,10 @@ fun CategoryProductSection(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            items(section.products) { product ->
+            items(
+                items = section.products,
+                key = { product -> product.id }
+            ) { product ->
                 ProductCardItem(
                     product = product,
                     onClick = { onProductClick(product.id) }
@@ -655,43 +771,38 @@ fun CategoryProductSection(
 
 @Composable
 fun ServiceCardItem(service: ServiceSummary) {
-    Card(
-        modifier = Modifier.width(160.dp),
-        shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    MRCard(
+        modifier = Modifier.width(160.dp)
     ) {
-        Column(modifier = Modifier.padding(8.dp)) {
-            AsyncImage(
-                model = service.imageUrl,
-                contentDescription = service.name,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(100.dp)
-                    .clip(RoundedCornerShape(8.dp)),
-                contentScale = ContentScale.Crop
-            )
+        AsyncImage(
+            model = service.imageUrl,
+            contentDescription = service.name,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(100.dp)
+                .clip(RoundedCornerShape(8.dp)),
+            contentScale = ContentScale.Crop
+        )
 
-            Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
-            Text(
-                text = service.name,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Bold,
-                color = TextColor,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        Text(
+            text = service.name,
+            fontSize = 13.sp,
+            fontWeight = FontWeight.Bold,
+            color = TextColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
 
-            Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(4.dp))
 
-            Text(
-                text = "${service.currency} ${service.price}",
-                fontSize = 13.sp,
-                color = ThemeBlueColor,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        Text(
+            text = "${service.currency} ${service.price}",
+            fontSize = 13.sp,
+            color = ThemeBlueColor,
+            fontWeight = FontWeight.Bold
+        )
     }
 }
 

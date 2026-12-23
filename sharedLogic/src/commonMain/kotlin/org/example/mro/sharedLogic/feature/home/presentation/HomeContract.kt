@@ -5,6 +5,7 @@ import org.example.mro.sharedLogic.feature.home.domain.model.HomePageData
 data class HomeUiState(
     val isLoading: Boolean = false,
     val isRefreshing: Boolean = false,
+    val isOfflineMode: Boolean = false,
     val homePageData: HomePageData = HomePageData(),
     val searchQuery: String = "",
     val selectedCategoryId: String? = null,

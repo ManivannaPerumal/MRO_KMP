@@ -2,7 +2,7 @@
 
 ## Executive Summary
 
-This document presents the updated architectural plan and phased migration roadmap for porting the **MRO (Maintenance, Repair, and Operations)** application from **Flutter** (`/Users/mani/flutter/mro`) to **Kotlin Multiplatform (KMP) with 100% Native UIs**.
+This document presents the updated architectural plan, enterprise coding standards, and phased migration roadmap for porting the **MRO (Maintenance, Repair, and Operations)** application from **Flutter** (`/Users/mani/flutter/mro`) to **Kotlin Multiplatform (KMP) with 100% Native UIs**.
 
 The target architecture follows:
 * **Clean Architecture**: Strict separation of Data, Domain, and Presentation layers.
@@ -11,6 +11,7 @@ The target architecture follows:
 * **100% Native UIs**:
   * **Android**: Native Jetpack Compose (`androidApp` with Material 3, Navigation Compose).
   * **iOS**: Native SwiftUI (`iosApp` consuming KMP shared framework via Swift/Koin interop).
+* **Enterprise Design System & Code Quality Guardrails**: Reusable Compose Component library (`ui/components`), automated `ktlint` static formatting, and **Google Tink Encryption** for secure local storage.
 
 ---
 
@@ -19,10 +20,15 @@ The target architecture follows:
 ```
 /Users/mani/KMP/MRO
 ├── androidApp (Native Android - Jetpack Compose)
+│   └── ui/
+│       ├── components/ (MRButton, MRTextField, MRCard, MRShimmer, MROverlay, MRDialog)
+│       ├── navigation/ (NavKeys, AuthNavGraph, HomeNavGraph, ProductNavGraph)
+│       ├── screens/ (PhoneNumberScreen, HomeScreen, MROMainScreen, ProductDetailScreen)
+│       └── theme/ (Color, Type, Theme)
 ├── iosApp (Native iOS - SwiftUI Xcode Project)
 └── sharedLogic/
     ├── core/
-    │   ├── datastore/ (AuthLocalDataSource, Multiplatform Settings)
+    │   ├── datastore/ (AuthLocalDataSource, Encrypted Settings via Google Tink)
     │   ├── model/ (DomainError, NetworkResult)
     │   └── network/ (ApiConstants, NetworkClientFactory with Ktor 3.1)
     ├── di/ (AppModule, AuthModule, HomeModule, ProductModule, KoinInit)
@@ -44,6 +50,11 @@ graph TD
         iOSApp[:iosApp - SwiftUI]
     end
 
+    subgraph Design System & Storage Guardrails
+        CompLib[:androidApp:ui:components - Design System]
+        TinkSec[:sharedLogic:core:datastore - Google Tink Security]
+    end
+
     subgraph Feature Shared Modules [sharedLogic / feature]
         AuthMod[:feature:auth]
         HomeMod[:feature:home]
@@ -61,8 +72,11 @@ graph TD
         CoreData[:core:datastore - Settings & Token Storage]
     end
 
+    AndroidApp --> CompLib
     AndroidApp --> FeatureSharedModules
     iOSApp --> FeatureSharedModules
+
+    CoreData --> TinkSec
 
     AuthMod --> CoreModel & CoreNet & CoreData
     HomeMod --> CoreModel & CoreNet & CoreData
@@ -76,34 +90,80 @@ graph TD
 
 ---
 
-## 1.1 Mandatory Architectural Rule: Shared KMP ViewModel & State Flow Across Platforms
+## 2. Engineering Standards & Enterprise Guardrails
 
-All features in this project MUST strictly follow Option 2 (Shared KMP ViewModel & StateFlow):
-
+### 2.1 Shared KMP ViewModel & State Flow Rule
+All features MUST strictly follow the Shared KMP ViewModel pattern:
 1. **Single Source of Truth**: All UI State (`UiState`), UI Intents (`UiIntent`), and Side Effects (`UiEffect`) reside in KMP ViewModels (`sharedLogic/feature/.../presentation`).
-2. **Android Architecture**: `androidApp` connects Jetpack Compose to KMP ViewModels using Koin scoped to flow navigation graphs (`koinViewModel(viewModelStoreOwner = parentEntry)`).
+2. **Android Architecture**: `androidApp` connects Jetpack Compose to KMP ViewModels using Koin scoped to flow navigation graphs (`koinViewModel()`).
 3. **iOS Architecture**: `iosApp` wraps KMP ViewModels in Swift `ObservableObject` (`ObservableViewModel` created via `KoinHelper().get<Feature>ViewModel()`) and injects them as `@StateObject` / `@ObservedObject` across SwiftUI screens.
 4. **Zero Navigation Parameter Passing**: Screens within the same feature flow MUST observe the shared KMP ViewModel instance. Do NOT pass user-entered form data, country codes, or phone numbers over URL/query navigation parameters.
 
 ---
 
-## 2. Technology Stack Mapping (Flutter vs Clean KMP + Native UI)
+### 2.2 Reusable Design System Library (`common/components`)
+All UI screens in `androidApp` MUST consume standardized design system primitives from `ui/components/`:
+* **`MRButton`**: Standardized Primary, Secondary, Outlined, and Text Buttons with consistent 12.dp corner radius and theme tokens.
+* **`MRTextField` & `MROtpInputField`**: Outlined text fields with built-in validation styling, clear focus states, and automatic `imePadding()`.
+* **`MRCard`**: Standardized container cards for product/service items with consistent elevation and corner tokens.
+* **`MRShimmer`**: Custom animated `.shimmerEffect()` modifier for loading states mirroring real screen layouts.
+* **`MRToolbar` & `MRScaffold`**: TopAppBar with `windowInsets = WindowInsets(0)`, compact action icon rows (`size(36.dp)`), and edge-to-edge status bar controls.
+* **`MRDialog`**: Standardized alert and confirmation dialogs.
+
+---
+
+### 2.3 Automated Static Linting & Code Formatting (`ktlint`)
+To ensure high code quality, uniform formatting, and zero style drift:
+1. Integrate the **`org.jlleitschuh.gradle.ktlint`** plugin into `build.gradle.kts`:
+   ```kotlin
+   plugins {
+       id("org.jlleitschuh.gradle.ktlint") version "14.0.1"
+   }
+   ```
+2. Run automated style checks across the project:
+   - `./gradlew ktlintCheck`: Runs static linting against official Kotlin style guides.
+   - `./gradlew ktlintFormat`: Automatically formats all `.kt` source files in the project.
+
+---
+
+### 2.4 Multiplatform Hardware-Backed Data Security (Android Keystore & Apple Secure Enclave)
+To protect user credentials against plain-text exposure on rooted or compromised devices:
+1. **Android (`androidMain`)**: Uses **Google Tink Encryption** (`com.google.crypto.tink:tink-android:1.22.0`) / `EncryptedSharedPreferences` backed by the **Android Keystore** (`AES256_GCM`).
+2. **iOS (`iosMain`)**: Uses **Apple Keychain Services** (`multiplatform-settings-keychain` / `KeychainSettings`) backed by the **Apple Secure Enclave** (`kSecClassGenericPassword`).
+3. **Shared Contract (`commonMain`)**: `AuthLocalDataSource` exposes a unified KMP interface for session credentials (`authToken`, `refreshToken`, `userId`, `mobileNumber`) without leaking platform-specific implementations into domain logic.
+
+---
+
+### 2.5 Jetpack Compose & String Resource Best Practices Standards
+1. **Multiplatform XML String Resources**: All user-facing titles, labels, placeholders, dialogs, toasts, and accessibility `contentDescription`s MUST be stored in `sharedLogic/src/commonMain/composeResources/values/strings.xml` and accessed via `stringResource(Res.string.<key>)` in Compose and `SharedLogic` in SwiftUI. Zero hardcoded strings permitted.
+2. **Lazy List Item Stability**: Always pass unique keys (`key = { it.id }`) to `LazyColumn`, `LazyRow`, and `LazyVerticalGrid` items to optimize recomposition performance.
+3. **Lifecycle-Aware State Collection**: Use `collectAsStateWithLifecycle()` in Android screens to automatically pause state emissions when screens are backgrounded.
+4. **Stateless Screen Extraction**: Separate ViewModel-bound screens (`Screen`) from previewable stateless content composables (`ScreenContent`).
+5. **AutoMirrored Vectors**: Use `Icons.AutoMirrored.Filled.*` for directional symbols (e.g. Chat, ArrowForward, Logout).
+6. **Animated Visibility & Layout Transitions**: All show/hide UI toggles, expand/collapse list sections, and dynamic banners MUST use Compose `AnimatedVisibility(visible = ...)` or `Modifier.animateContentSize(animationSpec = spring(...))` to provide smooth 300ms spring/tween layout transitions.
+
+---
+
+## 3. Technology Stack Mapping (Flutter vs Clean KMP + Native UI)
 
 | Functional Area | Flutter Reference (`mani/flutter/mro`) | Android Native (`androidApp`) | iOS Native (`iosApp`) | Shared Engine (`sharedLogic`) |
 | :--- | :--- | :--- | :--- | :--- |
 | **UI Framework** | Flutter SDK (Dart) | **Native Jetpack Compose** | **Native SwiftUI** | N/A |
+| **Design System** | `Widget.dart`, `ColorCommon.dart` | **`ui/components/` (MRComponents)** | SwiftUI Custom Views | N/A |
 | **Architecture Pattern** | Provider (`ChangeNotifier`) | Clean Architecture + MVI | Clean Architecture + MVI | **Clean Arch + MVI ViewModels** |
-| **State Container** | `ChangeNotifier` | `collectAsState()` | `@StateObject` / `@ObservedObject` | **KMP `ViewModel` + `StateFlow`** |
+| **State Container** | `ChangeNotifier` | `collectAsStateWithLifecycle()` | `@StateObject` / `@ObservedObject` | **KMP `ViewModel` + `StateFlow`** |
 | **Dependency Injection** | Manual / Provider | `koin-android` / `koin-compose` | Koin Swift Interop | **`koin-core`** |
 | **Networking (REST)** | `http: ^1.1.20` | N/A | N/A | **Ktor Client 3.1** (`OkHttp` / `Darwin`) |
 | **WebSockets (Chat)** | `socket_io_client`, `stomp` | N/A | N/A | **Ktor WebSockets Engine** |
 | **Serialization** | Manual JSON parsing | N/A | N/A | **`kotlinx.serialization`** (`@Serializable`) |
-| **Local Storage** | `shared_preferences` | N/A | N/A | **`multiplatform-settings`** |
+| **Local Security & Storage** | `shared_preferences` | **Android Keystore + Google Tink** | **iOS Keychain + Secure Enclave** | **`multiplatform-settings` + `AuthLocalDataSource`** |
+| **String Resources & i18n** | `TextCommon.dart` | **`stringResource(Res.string.x)`** | **`Res.string.x` / `Localizable`** | **`composeResources/values/strings.xml`** |
+| **Code Formatting** | `flutter format` | **`ktlint` Plugin** | SwiftLint | **`ktlint` Plugin** |
 | **Image Loading** | `cached_network_image` | **Coil3 Android** | **SwiftUI `AsyncImage`** | N/A |
 
 ---
 
-## 3. Comprehensive Flutter to KMP Feature Mapping & Migration Status
+## 4. Comprehensive Flutter to KMP Feature Mapping & Migration Status
 
 ### Phase 1: Authentication & Onboarding (STATUS: ✅ COMPLETED)
 
@@ -121,7 +181,7 @@ All features in this project MUST strictly follow Option 2 (Shared KMP ViewModel
 
 | Flutter Component (`mani/flutter/mro`) | KMP Shared Logic (`sharedLogic`) | Android Jetpack Compose (`androidApp`) | iOS SwiftUI (`iosApp`) | Status |
 | :--- | :--- | :--- | :--- | :--- |
-| `HomePage.dart` / `HomeScreen.dart` | `HomeViewModel`, `GetHomePageUseCase` | `HomeScreen.kt` | `HomeView.swift` | ✅ Completed |
+| `HomePage.dart` / `HomeScreen.dart` | `HomeViewModel`, `GetHomePageUseCase` | `HomeScreen.kt` + `MRODrawerContent.kt` | `HomeView.swift` | ✅ Completed |
 | `ProductDetailsPage.dart` | `ProductDetailViewModel`, `GetProductDetailUseCase` | `ProductDetailScreen.kt` | `ProductDetailView.swift` | ✅ Completed |
 | `ServiceDetailsPage.dart` | `GetServiceDetailUseCase` | `ServiceDetailScreen.kt` | `ServiceDetailView.swift` | 🔄 Next Up |
 | `NewProductListScreen.dart` | `GetNewProductsUseCase` | `ProductListScreen.kt` | `ProductListView.swift` | 🔄 Next Up |
@@ -170,20 +230,20 @@ All features in this project MUST strictly follow Option 2 (Shared KMP ViewModel
 
 ---
 
-## 4. Next Action Plan & Immediate Priorities
+## 5. Next Action Plan & Immediate Priorities
 
-1. **Complete Service & Catalog Screens (Phase 2 remaining)**:
+1. **Integrate Ktlint & Google Tink Security**:
+   - Add `org.jlleitschuh.gradle.ktlint` plugin to project build configurations.
+   - Update `AuthLocalDataSource` to utilize Google Tink AEAD encryption for stored tokens.
+
+2. **Complete Service & Catalog Screens (Phase 2 remaining)**:
    - Implement `ServiceDetailScreen.kt` & `ProductListScreen.kt` in `androidApp`.
    - Wire up `GetServiceDetailUseCase` in `sharedLogic/feature/product`.
 
-2. **Implement Search & Catalog Filter (Phase 3)**:
+3. **Implement Search & Catalog Filter (Phase 3)**:
    - Create `sharedLogic/feature/search` module with `SearchViewModel` & `SearchContract`.
    - Build Jetpack Compose `SearchScreen.kt` with live debounced search and category chips.
 
-3. **Implement Add & Edit Product Flow (Phase 3)**:
+4. **Implement Add & Edit Product Flow (Phase 3)**:
    - Port `AddProductRepository.dart` and `AddProductProvider.dart` to KMP domain use cases.
    - Build multi-step Compose form in `AddProductScreen.kt`.
-
-4. **WebSockets & Real-time Messaging (Phase 4)**:
-   - Setup Ktor WebSockets engine in `sharedLogic/core/network`.
-   - Build `ChatListScreen.kt` & `ChatScreen.kt`.

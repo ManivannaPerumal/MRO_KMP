@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -35,13 +34,15 @@ import androidx.compose.ui.unit.sp
 import org.example.mro.sharedLogic.core.datastore.AuthLocalDataSource
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiIntent
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
+import org.example.mro.sharedLogic.resources.Res
+import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.theme.LightGrey
 import org.example.mro.ui.theme.TextColor
 import org.example.mro.ui.theme.ThemeBlueColor
 import org.example.mro.ui.utils.koinViewModel
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MRODrawerContent(
     onCloseDrawer: () -> Unit,
@@ -58,29 +59,31 @@ fun MRODrawerContent(
     val countryCode = authLocalDataSource.countryCode.ifBlank { "91" }
     val isLoggedIn = authLocalDataSource.isLoggedIn
 
+    val subTitle = stringResource(Res.string.subscription)
+    val addProductTitle = stringResource(Res.string.add_product)
+    val addServiceTitle = stringResource(Res.string.add_service)
+    val allProductsTitle = stringResource(Res.string.all_products)
+    val servicesTitle = stringResource(Res.string.services)
+    val chatTitle = stringResource(Res.string.chat_messages)
+    val profileTitle = stringResource(Res.string.my_profile)
+    val enquiryTitle = stringResource(Res.string.enquiry)
+    val aboutTitle = stringResource(Res.string.about_mro)
+    val termsTitle = stringResource(Res.string.terms_and_conditions)
+    val logoutTitle = stringResource(Res.string.logout)
+
     if (showLogoutDialog) {
-        AlertDialog(
-            onDismissRequest = { showLogoutDialog = false },
-            title = { Text("Logout", fontWeight = FontWeight.Bold) },
-            text = { Text("Are you sure you want to logout from MRO?") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showLogoutDialog = false
-                        authViewModel.onIntent(AuthUiIntent.Logout)
-                        onCloseDrawer()
-                        onLogout()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = ThemeBlueColor)
-                ) {
-                    Text("Logout", color = Color.White)
-                }
+        MRAlertDialog(
+            title = stringResource(Res.string.logout_dialog_title),
+            message = stringResource(Res.string.logout_dialog_message),
+            confirmText = stringResource(Res.string.logout),
+            dismissText = stringResource(Res.string.cancel),
+            onConfirm = {
+                showLogoutDialog = false
+                authViewModel.onIntent(AuthUiIntent.Logout)
+                onCloseDrawer()
+                onLogout()
             },
-            dismissButton = {
-                TextButton(onClick = { showLogoutDialog = false }) {
-                    Text("Cancel")
-                }
-            }
+            onDismiss = { showLogoutDialog = false }
         )
     }
 
@@ -113,7 +116,7 @@ fun MRODrawerContent(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = if (isLoggedIn) name else "Guest User",
+                                text = if (isLoggedIn) name else stringResource(Res.string.guest_user),
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -146,7 +149,7 @@ fun MRODrawerContent(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "MRO MEMBER",
+                                text = stringResource(Res.string.member_badge),
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color.White
@@ -159,63 +162,63 @@ fun MRODrawerContent(
             Spacer(modifier = Modifier.height(12.dp))
 
             // Menu Items
-            DrawerMenuItem(title = "Subscription", icon = Icons.Default.LocalOffer) {
+            DrawerMenuItem(title = subTitle, icon = Icons.Default.LocalOffer) {
                 onCloseDrawer()
-                Toast.makeText(context, "Subscription Plans", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, subTitle, Toast.LENGTH_SHORT).show()
             }
 
-            DrawerMenuItem(title = "Add Product", icon = Icons.Default.Add) {
+            DrawerMenuItem(title = addProductTitle, icon = Icons.Default.Add) {
                 onCloseDrawer()
-                Toast.makeText(context, "Add Product", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, addProductTitle, Toast.LENGTH_SHORT).show()
             }
 
-            DrawerMenuItem(title = "Add Service", icon = Icons.Default.HomeRepairService) {
+            DrawerMenuItem(title = addServiceTitle, icon = Icons.Default.HomeRepairService) {
                 onCloseDrawer()
-                Toast.makeText(context, "Add Service", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, addServiceTitle, Toast.LENGTH_SHORT).show()
             }
 
-            DrawerMenuItem(title = "All Products", icon = Icons.Default.Inventory2) {
+            DrawerMenuItem(title = allProductsTitle, icon = Icons.Default.Inventory2) {
                 onCloseDrawer()
-                Toast.makeText(context, "All Products", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, allProductsTitle, Toast.LENGTH_SHORT).show()
             }
 
-            DrawerMenuItem(title = "Services", icon = Icons.Default.Work) {
+            DrawerMenuItem(title = servicesTitle, icon = Icons.Default.Work) {
                 onCloseDrawer()
-                Toast.makeText(context, "Services", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, servicesTitle, Toast.LENGTH_SHORT).show()
             }
 
-            DrawerMenuItem(title = "Chat Messages", icon = Icons.AutoMirrored.Filled.Chat) {
+            DrawerMenuItem(title = chatTitle, icon = Icons.AutoMirrored.Filled.Chat) {
                 onCloseDrawer()
-                Toast.makeText(context, "Chat Messages", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, chatTitle, Toast.LENGTH_SHORT).show()
             }
 
-            DrawerMenuItem(title = "My Profile", icon = Icons.Default.AccountCircle) {
+            DrawerMenuItem(title = profileTitle, icon = Icons.Default.AccountCircle) {
                 onCloseDrawer()
-                Toast.makeText(context, "My Profile", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, profileTitle, Toast.LENGTH_SHORT).show()
             }
 
-            DrawerMenuItem(title = "Enquiry", icon = Icons.Default.Mail) {
+            DrawerMenuItem(title = enquiryTitle, icon = Icons.Default.Mail) {
                 onCloseDrawer()
-                Toast.makeText(context, "Enquiry", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, enquiryTitle, Toast.LENGTH_SHORT).show()
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = LightGrey)
 
-            DrawerMenuItem(title = "About MRO On Hand", icon = Icons.Default.Info) {
+            DrawerMenuItem(title = aboutTitle, icon = Icons.Default.Info) {
                 onCloseDrawer()
-                Toast.makeText(context, "About MRO On Hand", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, aboutTitle, Toast.LENGTH_SHORT).show()
             }
 
-            DrawerMenuItem(title = "Terms & Conditions", icon = Icons.Default.Description) {
+            DrawerMenuItem(title = termsTitle, icon = Icons.Default.Description) {
                 onCloseDrawer()
-                Toast.makeText(context, "Terms & Conditions", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, termsTitle, Toast.LENGTH_SHORT).show()
             }
 
             if (isLoggedIn) {
                 HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = LightGrey)
 
                 DrawerMenuItem(
-                    title = "Logout",
+                    title = logoutTitle,
                     icon = Icons.AutoMirrored.Filled.ExitToApp,
                     tint = Color.Red
                 ) {

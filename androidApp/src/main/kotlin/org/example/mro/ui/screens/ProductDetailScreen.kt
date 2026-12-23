@@ -17,14 +17,19 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import org.example.mro.sharedLogic.feature.product.presentation.ProductDetailUiEffect
 import org.example.mro.sharedLogic.feature.product.presentation.ProductDetailUiIntent
 import org.example.mro.sharedLogic.feature.product.presentation.ProductDetailViewModel
+import org.example.mro.sharedLogic.resources.Res
+import org.example.mro.sharedLogic.resources.*
+import org.example.mro.ui.components.MRPrimaryButton
+import org.example.mro.ui.components.MRToolbar
 import org.example.mro.ui.theme.ThemeBlueColor
 import org.example.mro.ui.utils.koinViewModel
+import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductDetailScreen(
     productId: String,
@@ -32,7 +37,7 @@ fun ProductDetailScreen(
     viewModel: ProductDetailViewModel = koinViewModel()
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(productId) {
         viewModel.onIntent(ProductDetailUiIntent.LoadProductDetail(productId))
@@ -54,12 +59,17 @@ fun ProductDetailScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Product Details") }) }
+        topBar = {
+            MRToolbar(
+                title = stringResource(Res.string.product_details_title),
+                onBackClick = onBack
+            )
+        }
     ) { padding ->
         val detail = uiState.productDetail
         if (uiState.isLoading || detail == null) {
             Box(modifier = Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) {
-                CircularProgressIndicator()
+                CircularProgressIndicator(color = ThemeBlueColor)
             }
         } else {
             Column(
@@ -88,23 +98,22 @@ fun ProductDetailScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text("Seller Information", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.seller_information), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(detail.sellerName, fontSize = 14.sp)
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                Text("Description", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(Res.string.description), fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(detail.description, fontSize = 14.sp)
 
                 Spacer(modifier = Modifier.height(32.dp))
 
-                Button(
-                    onClick = { viewModel.onIntent(ProductDetailUiIntent.ContactSeller) },
-                    modifier = Modifier.fillMaxWidth().height(50.dp)
-                ) {
-                    Text("Contact Seller", fontSize = 16.sp)
-                }
+                MRPrimaryButton(
+                    text = stringResource(Res.string.contact_seller),
+                    onClick = { viewModel.onIntent(ProductDetailUiIntent.ContactSeller) }
+                )
             }
         }
     }

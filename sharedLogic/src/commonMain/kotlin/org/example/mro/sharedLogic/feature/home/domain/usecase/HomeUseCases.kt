@@ -1,16 +1,17 @@
 package org.example.mro.sharedLogic.feature.home.domain.usecase
 
+import kotlinx.coroutines.flow.Flow
 import org.example.mro.sharedLogic.core.NetworkResult
 import org.example.mro.sharedLogic.feature.home.domain.model.Category
 import org.example.mro.sharedLogic.feature.home.domain.model.HomePageData
 import org.example.mro.sharedLogic.feature.home.domain.repository.HomeRepository
 
 class GetHomePageDataUseCase(private val repository: HomeRepository) {
-    suspend operator fun invoke(
+    operator fun invoke(
         partyId: String? = null,
         currencyCode: String? = null,
         authToken: String? = null
-    ): NetworkResult<HomePageData> {
+    ): Flow<NetworkResult<HomePageData>> {
         return repository.getHomePageData(partyId, currencyCode, authToken)
     }
 }

@@ -1,5 +1,6 @@
 package org.example.mro.sharedLogic.di
 
+import org.example.mro.sharedLogic.feature.home.data.local.HomeLocalDataSource
 import org.example.mro.sharedLogic.feature.home.data.remote.HomeRemoteDataSource
 import org.example.mro.sharedLogic.feature.home.data.repository.HomeRepositoryImpl
 import org.example.mro.sharedLogic.feature.home.domain.repository.HomeRepository
@@ -11,6 +12,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 
 val homeModule = module {
+    singleOf(::HomeLocalDataSource)
     singleOf(::HomeRemoteDataSource)
     singleOf(::HomeRepositoryImpl) bind HomeRepository::class
 

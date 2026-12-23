@@ -1,13 +1,17 @@
 package org.example.mro.sharedLogic.feature.home.data.repository
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import org.example.mro.sharedLogic.core.NetworkResult
 import org.example.mro.sharedLogic.core.network.ApiConstants
+import org.example.mro.sharedLogic.feature.home.data.local.HomeLocalDataSource
 import org.example.mro.sharedLogic.feature.home.data.remote.HomeRemoteDataSource
 import org.example.mro.sharedLogic.feature.home.domain.model.*
 import org.example.mro.sharedLogic.feature.home.domain.repository.HomeRepository
 
 class HomeRepositoryImpl(
-    private val remoteDataSource: HomeRemoteDataSource
+    private val remoteDataSource: HomeRemoteDataSource,
+    private val localDataSource: HomeLocalDataSource
 ) : HomeRepository {
 
     private fun formatImageUrl(path: String?): String {
@@ -22,13 +26,24 @@ class HomeRepositoryImpl(
         return if (cleanPath.startsWith("/")) "${ApiConstants.BASE_URL}$cleanPath" else "${ApiConstants.BASE_URL}/$cleanPath"
     }
 
-    override suspend fun getHomePageData(
+    override fun getHomePageData(
         partyId: String?,
         currencyCode: String?,
         authToken: String?
-    ): NetworkResult<HomePageData> {
-        return try {
-            val response = remoteDataSource.getHomePageData(buyerPartyId = partyId, currencyCode = currencyCode, authToken = authToken)
+    ): Flow<NetworkResult<HomePageData>> = flow {
+        val cachedData = localDataSource.getCachedHomePageData()
+        if (cachedData != null) {
+            emit(NetworkResult.Success(cachedData))
+        } else {
+            emit(NetworkResult.Loading)
+        }
+
+        try {
+            val response = remoteDataSource.getHomePageData(
+                buyerPartyId = partyId,
+                currencyCode = currencyCode,
+                authToken = authToken
+            )
             val content = response.content
 
             val banners = content?.banners?.map {
@@ -96,7 +111,7 @@ class HomeRepositoryImpl(
                     )
                 } ?: emptyList()
 
-            val data = HomePageData(
+            val freshData = HomePageData(
                 banners = banners,
                 categories = categories,
                 featuredProducts = newProducts,
@@ -106,9 +121,10 @@ class HomeRepositoryImpl(
                 appLink = content?.appLink ?: ""
             )
 
-            NetworkResult.Success(data)
+            localDataSource.saveHomePageData(freshData)
+            emit(NetworkResult.Success(freshData))
         } catch (e: Exception) {
-            NetworkResult.Error(message = e.message ?: "Failed to load home page data", throwable = e)
+            emit(NetworkResult.Error(message = e.message ?: "Network offline", throwable = e))
         }
     }
 

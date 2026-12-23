@@ -17,20 +17,26 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiEffect
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiIntent
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
+import org.example.mro.sharedLogic.resources.Res
+import org.example.mro.sharedLogic.resources.*
+import org.example.mro.ui.components.MRPrimaryButton
+import org.example.mro.ui.components.MRTextField
+import org.example.mro.ui.components.MRToolbar
 import org.example.mro.ui.theme.TextColor
 import org.example.mro.ui.utils.koinViewModel
+import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UserDetailsScreen(
     onNavigateToHome: () -> Unit,
     viewModel: AuthViewModel = koinViewModel()
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     LaunchedEffect(Unit) {
         viewModel.uiEffect.collect { effect ->
@@ -43,7 +49,7 @@ fun UserDetailsScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("Complete Registration") }) }
+        topBar = { MRToolbar(title = stringResource(Res.string.complete_registration_title)) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -54,103 +60,82 @@ fun UserDetailsScreen(
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start
         ) {
-            Text("Create Your Account", fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextColor)
+            Text(stringResource(Res.string.create_account_header), fontSize = 24.sp, fontWeight = FontWeight.Bold, color = TextColor)
             Spacer(modifier = Modifier.height(4.dp))
-            Text("Enter your details to complete your profile", fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(Res.string.enter_details_subtitle), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
             Spacer(modifier = Modifier.height(20.dp))
 
             // Name
-            Text("Full Name", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedTextField(
+            MRTextField(
                 value = uiState.name,
                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnNameChanged(it)) },
-                placeholder = { Text("Enter full name") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                label = stringResource(Res.string.full_name_label),
+                placeholder = stringResource(Res.string.enter_full_name_placeholder)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // Mobile Number (Read only)
-            Text("Mobile Number", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedTextField(
+            MRTextField(
                 value = "+${uiState.countryCode} ${uiState.mobileNumber}",
                 onValueChange = {},
-                enabled = false,
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                label = stringResource(Res.string.mobile_number_label),
+                enabled = false
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // Email
-            Text("Email Address", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedTextField(
+            MRTextField(
                 value = uiState.email,
                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnEmailChanged(it)) },
-                placeholder = { Text("Enter email address") },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                singleLine = true
+                label = stringResource(Res.string.email_address_label),
+                placeholder = stringResource(Res.string.enter_email_placeholder),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // Address
-            Text("Address", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedTextField(
+            MRTextField(
                 value = uiState.address,
                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnAddressChanged(it)) },
-                placeholder = { Text("Enter address") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                label = stringResource(Res.string.address_label),
+                placeholder = stringResource(Res.string.enter_address_placeholder)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // City
-            Text("City", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedTextField(
+            MRTextField(
                 value = uiState.city,
                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnCityChanged(it)) },
-                placeholder = { Text("Enter city") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                label = stringResource(Res.string.city_label),
+                placeholder = stringResource(Res.string.enter_city_placeholder)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // PinCode
-            Text("PinCode / Postal Code", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedTextField(
+            MRTextField(
                 value = uiState.pincode,
                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnPincodeChanged(it)) },
-                placeholder = { Text("Enter pincode") },
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true
+                label = stringResource(Res.string.pincode_label),
+                placeholder = stringResource(Res.string.enter_pincode_placeholder),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number)
             )
 
             Spacer(modifier = Modifier.height(14.dp))
 
             // Password
-            Text("Password", fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Spacer(modifier = Modifier.height(4.dp))
-            OutlinedTextField(
+            MRTextField(
                 value = uiState.password,
                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnPasswordChanged(it)) },
-                placeholder = { Text("Enter password (min 5 chars)") },
+                label = stringResource(Res.string.password_label),
+                placeholder = stringResource(Res.string.min_password_length_hint),
                 visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                singleLine = true
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -165,11 +150,11 @@ fun UserDetailsScreen(
                     onCheckedChange = { viewModel.onIntent(AuthUiIntent.ToggleTermsAccepted(it)) }
                 )
                 Text(
-                    text = "I Agree with ",
+                    text = stringResource(Res.string.i_agree_with),
                     fontSize = 13.sp
                 )
                 Text(
-                    text = "Terms & Conditions",
+                    text = stringResource(Res.string.terms_and_conditions),
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary,
@@ -187,17 +172,11 @@ fun UserDetailsScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            Button(
+            MRPrimaryButton(
+                text = stringResource(Res.string.register_and_proceed),
                 onClick = { viewModel.onIntent(AuthUiIntent.RegisterUser) },
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                enabled = !uiState.isLoading
-            ) {
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
-                } else {
-                    Text("Register & Proceed", fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                }
-            }
+                isLoading = uiState.isLoading
+            )
         }
     }
 }

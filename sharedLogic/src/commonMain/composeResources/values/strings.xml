@@ -1,0 +1,107 @@
+<resources>
+    <!-- Common App Strings -->
+    <string name="app_name">MRO</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="proceed">Proceed</string>
+    <string name="login">Login</string>
+    <string name="logout">Logout</string>
+    <string name="register">Register</string>
+    <string name="save">Save</string>
+    <string name="see_all">See all</string>
+    <string name="retry">Retry</string>
+    <string name="loading">Loading...</string>
+    <string name="search_placeholder">Search products, services...</string>
+    <string name="location_title">Select Country &amp; Currency</string>
+    <string name="location_subtitle">Choose location preference:</string>
+    <string name="logout_dialog_title">Logout</string>
+    <string name="logout_dialog_message">Are you sure you want to logout from MRO?</string>
+    <string name="feature_coming_soon">Feature module coming soon in KMP</string>
+    <string name="network_offline">Network : Offline</string>
+    <string name="share_message_prefix">Check out MRO Marketplace: </string>
+    <string name="share_chooser_title">Share MRO App</string>
+
+    <!-- Content Descriptions & Accessibility -->
+    <string name="cd_logo">Logo</string>
+    <string name="cd_menu">Menu</string>
+    <string name="cd_search">Search</string>
+    <string name="cd_location">Location</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_chat">Chat</string>
+    <string name="cd_share">Share</string>
+    <string name="cd_offline">Offline</string>
+    <string name="cd_banner">Banner</string>
+    <string name="cd_see_all">See All</string>
+    <string name="cd_favorite">Favorite</string>
+    <string name="cd_user_avatar">User Avatar</string>
+    <string name="cd_subscribed">Subscribed</string>
+
+    <!-- Notification Toasts & System Alerts -->
+    <string name="toast_notifications">Notifications</string>
+    <string name="toast_messages">Messages</string>
+    <string name="toast_opening_terms">Opening Terms &amp; Conditions</string>
+
+    <!-- Auth / Onboarding Strings -->
+    <string name="select_country_code">Select Country Code</string>
+    <string name="enter_mobile_number">Enter mobile number</string>
+    <string name="mobile_number_label">Mobile Number</string>
+    <string name="password_label">Password</string>
+    <string name="enter_password_placeholder">Enter password</string>
+    <string name="forgot_password">Forgot Password?</string>
+
+    <string name="otp_title">OTP Verification</string>
+    <string name="verification_code_header">Verification Code</string>
+    <string name="enter_otp_code_sent_to">Enter the 4-digit code sent to %1$s</string>
+    <string name="otp_code_label">OTP Code</string>
+    <string name="enter_otp_placeholder">Enter 4-digit code</string>
+    <string name="verify_and_continue">Verify &amp; Continue</string>
+
+    <string name="complete_registration_title">Complete Registration</string>
+    <string name="create_account_header">Create Your Account</string>
+    <string name="enter_details_subtitle">Enter your details to complete your profile</string>
+    <string name="full_name_label">Full Name</string>
+    <string name="enter_full_name_placeholder">Enter full name</string>
+    <string name="email_address_label">Email Address</string>
+    <string name="enter_email_placeholder">Enter email address</string>
+    <string name="address_label">Address</string>
+    <string name="enter_address_placeholder">Enter address</string>
+    <string name="city_label">City</string>
+    <string name="enter_city_placeholder">Enter city</string>
+    <string name="pincode_label">PinCode / Postal Code</string>
+    <string name="enter_pincode_placeholder">Enter pincode</string>
+    <string name="min_password_length_hint">Enter password (min 5 chars)</string>
+    <string name="i_agree_with">I Agree with </string>
+    <string name="terms_and_conditions">Terms &amp; Conditions</string>
+    <string name="register_and_proceed">Register &amp; Proceed</string>
+
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_subtitle">Follow the steps to change your password</string>
+    <string name="new_password_label">New Password</string>
+    <string name="confirm_password_label">Confirm Password</string>
+    <string name="passwords_do_not_match">Passwords do not match</string>
+
+    <!-- Home Dashboard Strings -->
+    <string name="top_categories">Top Categories</string>
+    <string name="new_products">New Products</string>
+    <string name="services">Services</string>
+    <string name="see_less">Less</string>
+    <string name="see_more">More</string>
+
+    <!-- Side Drawer Strings -->
+    <string name="member_badge">MRO MEMBER</string>
+    <string name="guest_user">Guest User</string>
+    <string name="subscription">Subscription</string>
+    <string name="add_product">Add Product</string>
+    <string name="add_service">Add Service</string>
+    <string name="all_products">All Products</string>
+    <string name="chat_messages">Chat Messages</string>
+    <string name="my_profile">My Profile</string>
+    <string name="enquiry">Enquiry</string>
+    <string name="about_mro">About MRO On Hand</string>
+
+    <!-- Product Details Strings -->
+    <string name="product_details_title">Product Details</string>
+    <string name="seller_information">Seller Information</string>
+    <string name="description">Description</string>
+    <string name="contact_seller">Contact Seller</string>
+</resources>

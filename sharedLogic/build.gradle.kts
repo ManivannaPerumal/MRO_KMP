@@ -4,6 +4,13 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.androidMultiplatformLibrary)
     alias(libs.plugins.kotlinSerialization)
+    alias(libs.plugins.composeMultiplatform)
+    alias(libs.plugins.composeCompiler)
+}
+
+compose.resources {
+    publicResClass = true
+    packageOfResClass = "org.example.mro.sharedLogic.resources"
 }
 
 kotlin {
@@ -46,6 +53,8 @@ kotlin {
             implementation(libs.multiplatform.settings)
             implementation(libs.multiplatform.settings.no.arg)
             implementation(libs.androidx.lifecycle.viewmodel)
+            implementation(libs.compose.runtime)
+            implementation(compose.components.resources)
         }
         androidMain.dependencies {
             implementation(libs.ktor.client.okhttp)

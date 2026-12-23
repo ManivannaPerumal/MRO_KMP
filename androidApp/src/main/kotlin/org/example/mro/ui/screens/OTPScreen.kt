@@ -8,16 +8,23 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.example.mro.sharedLogic.feature.auth.domain.model.CountryCode
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiEffect
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiIntent
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
+import org.example.mro.sharedLogic.resources.Res
+import org.example.mro.sharedLogic.resources.*
+import org.example.mro.ui.components.MRPrimaryButton
+import org.example.mro.ui.components.MRTextField
+import org.example.mro.ui.components.MRToolbar
 import org.example.mro.ui.utils.koinViewModel
+import org.jetbrains.compose.resources.stringResource
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OTPScreen(
     mobileNumber: String,
@@ -27,7 +34,7 @@ fun OTPScreen(
     viewModel: AuthViewModel = koinViewModel()
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val activeCountryCode = remember(countryCode, uiState.countryCode) {
         if (countryCode.isNotBlank()) countryCode.replace("+", "").trim() else uiState.countryCode
@@ -61,7 +68,7 @@ fun OTPScreen(
     }
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text("OTP Verification") }) }
+        topBar = { MRToolbar(title = stringResource(Res.string.otp_title)) }
     ) { padding ->
         Column(
             modifier = Modifier
@@ -71,39 +78,31 @@ fun OTPScreen(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text("Verification Code", fontSize = 24.sp)
+            Text(stringResource(Res.string.verification_code_header), fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Spacer(modifier = Modifier.height(8.dp))
-            Text("Enter the 4-digit code sent to +$activeCountryCode $mobileNumber", fontSize = 14.sp)
+            Text(stringResource(Res.string.enter_otp_code_sent_to, "+$activeCountryCode $mobileNumber"), fontSize = 14.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(28.dp))
 
-            OutlinedTextField(
+            MRTextField(
                 value = uiState.otpCode,
                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnOtpCodeChanged(it)) },
-                label = { Text("OTP Code") },
-                modifier = Modifier.fillMaxWidth(),
+                label = stringResource(Res.string.otp_code_label),
+                placeholder = stringResource(Res.string.enter_otp_placeholder),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                singleLine = true
+                singleLine = true,
+                isError = uiState.error != null,
+                errorMessage = uiState.error
             )
 
-            uiState.error?.let {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(text = it, color = MaterialTheme.colorScheme.error)
-            }
+            Spacer(modifier = Modifier.height(28.dp))
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            Button(
+            MRPrimaryButton(
+                text = stringResource(Res.string.verify_and_continue),
                 onClick = { viewModel.onIntent(AuthUiIntent.SubmitOtp) },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                enabled = !uiState.isLoading && uiState.otpCode.length >= 4
-            ) {
-                if (uiState.isLoading) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary)
-                } else {
-                    Text("Verify & Continue", fontSize = 16.sp)
-                }
-            }
+                isLoading = uiState.isLoading,
+                enabled = uiState.otpCode.length >= 4
+            )
         }
     }
 }

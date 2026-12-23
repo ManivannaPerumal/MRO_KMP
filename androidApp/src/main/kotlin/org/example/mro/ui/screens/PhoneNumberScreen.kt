@@ -26,13 +26,17 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiEffect
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiIntent
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
+import org.example.mro.sharedLogic.resources.Res
+import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.theme.LightGrey
 import org.example.mro.ui.theme.TextColor
 import org.example.mro.ui.theme.ThemeBlueColor
 import org.example.mro.ui.utils.koinViewModel
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,7 +47,7 @@ fun PhoneNumberScreen(
     viewModel: AuthViewModel = koinViewModel()
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var isCountryPickerOpen by remember { mutableStateOf(false) }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val mobileFocusRequester = remember { FocusRequester() }
@@ -242,7 +246,7 @@ fun PhoneNumberScreen(
                         modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 },
-                placeholder = { Text("Enter mobile number") },
+                placeholder = { Text(stringResource(Res.string.enter_mobile_number)) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(mobileFocusRequester),
@@ -273,7 +277,7 @@ fun PhoneNumberScreen(
                 OutlinedTextField(
                     value = uiState.password,
                     onValueChange = { viewModel.onIntent(AuthUiIntent.OnPasswordChanged(it)) },
-                    placeholder = { Text("Enter password") },
+                    placeholder = { Text(stringResource(Res.string.enter_password_placeholder)) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .focusRequester(passwordFocusRequester),
@@ -287,7 +291,7 @@ fun PhoneNumberScreen(
                 // Forgot Password Clickable Text
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
                     Text(
-                        text = "Forgot Password?",
+                        text = stringResource(Res.string.forgot_password),
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.primary,
@@ -315,7 +319,7 @@ fun PhoneNumberScreen(
                     CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
                 } else {
                     Text(
-                        text = if (uiState.userExists) "Login" else "Proceed",
+                        text = if (uiState.userExists) stringResource(Res.string.login) else stringResource(Res.string.proceed),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )

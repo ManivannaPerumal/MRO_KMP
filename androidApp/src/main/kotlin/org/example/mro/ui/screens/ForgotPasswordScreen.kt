@@ -10,7 +10,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
@@ -25,13 +24,20 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiEffect
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiIntent
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
+import org.example.mro.sharedLogic.resources.Res
+import org.example.mro.sharedLogic.resources.*
+import org.example.mro.ui.components.MRPrimaryButton
+import org.example.mro.ui.components.MRTextField
+import org.example.mro.ui.components.MRToolbar
 import org.example.mro.ui.theme.LightGrey
 import org.example.mro.ui.theme.TextColor
 import org.example.mro.ui.theme.ThemeBlueColor
 import org.example.mro.ui.utils.koinViewModel
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,7 +47,7 @@ fun ForgotPasswordScreen(
     viewModel: AuthViewModel = koinViewModel()
 ) {
     val context = LocalContext.current
-    val uiState by viewModel.uiState.collectAsState()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var isCountryPickerOpen by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
     var confirmPasswordVisible by remember { mutableStateOf(false) }
@@ -77,7 +83,7 @@ fun ForgotPasswordScreen(
                     .padding(horizontal = 20.dp, vertical = 12.dp)
             ) {
                 Text(
-                    text = "Select Country",
+                    text = stringResource(Res.string.select_country_code),
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextColor,
@@ -87,7 +93,7 @@ fun ForgotPasswordScreen(
                 OutlinedTextField(
                     value = uiState.countrySearchQuery,
                     onValueChange = { viewModel.onIntent(AuthUiIntent.OnCountrySearchQueryChanged(it)) },
-                    placeholder = { Text("Search country or dial code...") },
+                    placeholder = { Text(stringResource(Res.string.search_placeholder)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp),
                     singleLine = true
@@ -102,7 +108,7 @@ fun ForgotPasswordScreen(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("No countries found", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(Res.string.loading), fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 } else {
                     LazyColumn(
@@ -145,21 +151,26 @@ fun ForgotPasswordScreen(
         }
     }
 
-    Scaffold { padding ->
+    Scaffold(
+        topBar = {
+            MRToolbar(
+                title = stringResource(Res.string.reset_password_title),
+                onBackClick = onBack
+            )
+        }
+    ) { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
         ) {
-            // Header Section
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
-
                 Text(
-                    text = "Forgot Password",
+                    text = stringResource(Res.string.reset_password_title),
                     fontSize = 26.sp,
                     fontWeight = FontWeight.Bold,
                     color = TextColor
@@ -168,12 +179,7 @@ fun ForgotPasswordScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = when (uiState.forgotPasswordStep) {
-                        1 -> "Enter your registered details to reset password"
-                        2 -> "Enter verification code sent to +${uiState.countryCode} ${uiState.mobileNumber}"
-                        3 -> "Create a new password for your account"
-                        else -> "Enter details to reset password"
-                    },
+                    text = stringResource(Res.string.reset_password_subtitle),
                     fontSize = 13.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -199,37 +205,26 @@ fun ForgotPasswordScreen(
                     when (uiState.forgotPasswordStep) {
                         // Step 1: Mobile & Country & Email
                         1 -> {
-                            Text("Select Country", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextColor)
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            OutlinedTextField(
-                                value = uiState.selectedCountry?.countryName ?: "Select Country",
+                            MRTextField(
+                                value = uiState.selectedCountry?.countryName ?: stringResource(Res.string.select_country_code),
                                 onValueChange = {},
-                                readOnly = true,
+                                label = stringResource(Res.string.select_country_code),
                                 enabled = false,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        if (uiState.countryCodes.isEmpty()) {
-                                            viewModel.onIntent(AuthUiIntent.LoadCountryCodes)
-                                        }
-                                        isCountryPickerOpen = true
-                                    },
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    disabledTextColor = MaterialTheme.colorScheme.onSurface,
-                                    disabledBorderColor = MaterialTheme.colorScheme.outline,
-                                    disabledPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                                modifier = Modifier.clickable {
+                                    if (uiState.countryCodes.isEmpty()) {
+                                        viewModel.onIntent(AuthUiIntent.LoadCountryCodes)
+                                    }
+                                    isCountryPickerOpen = true
+                                }
                             )
 
                             Spacer(modifier = Modifier.height(16.dp))
 
-                            Text("Mobile Number", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextColor)
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            OutlinedTextField(
+                            MRTextField(
                                 value = uiState.mobileNumber,
                                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnMobileChanged(it)) },
+                                label = stringResource(Res.string.mobile_number_label),
+                                placeholder = stringResource(Res.string.enter_mobile_number),
                                 leadingIcon = {
                                     Text(
                                         text = if (uiState.selectedCountry != null) "+${uiState.countryCode}" else "+",
@@ -238,52 +233,38 @@ fun ForgotPasswordScreen(
                                         modifier = Modifier.padding(horizontal = 8.dp)
                                     )
                                 },
-                                placeholder = { Text("Enter mobile number") },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                                singleLine = true
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone)
                             )
 
                             Spacer(modifier = Modifier.height(16.dp))
 
-                            Text("Email Address (Optional)", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextColor)
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            OutlinedTextField(
+                            MRTextField(
                                 value = uiState.email,
                                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnEmailChanged(it)) },
-                                placeholder = { Text("Enter email address") },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
-                                singleLine = true
+                                label = stringResource(Res.string.email_address_label),
+                                placeholder = stringResource(Res.string.enter_email_placeholder),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
                             )
                         }
 
                         // Step 2: OTP Verification
                         2 -> {
-                            Text("Enter 6-Digit OTP", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextColor)
-                            Spacer(modifier = Modifier.height(8.dp))
-
-                            OutlinedTextField(
+                            MRTextField(
                                 value = uiState.otpCode,
                                 onValueChange = { if (it.length <= 6) viewModel.onIntent(AuthUiIntent.OnOtpCodeChanged(it)) },
-                                placeholder = { Text("Enter OTP") },
-                                modifier = Modifier.fillMaxWidth(),
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                                singleLine = true
+                                label = stringResource(Res.string.otp_code_label),
+                                placeholder = stringResource(Res.string.enter_otp_placeholder),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                             )
                         }
 
                         // Step 3: Password & Confirm Password
                         3 -> {
-                            Text("New Password", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextColor)
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            OutlinedTextField(
+                            MRTextField(
                                 value = uiState.password,
                                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnPasswordChanged(it)) },
-                                placeholder = { Text("Enter new password") },
-                                modifier = Modifier.fillMaxWidth(),
+                                label = stringResource(Res.string.new_password_label),
+                                placeholder = stringResource(Res.string.min_password_length_hint),
                                 visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                 trailingIcon = {
                                     IconButton(onClick = { passwordVisible = !passwordVisible }) {
@@ -293,20 +274,16 @@ fun ForgotPasswordScreen(
                                         )
                                     }
                                 },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                                singleLine = true
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                             )
 
                             Spacer(modifier = Modifier.height(16.dp))
 
-                            Text("Confirm Password", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TextColor)
-                            Spacer(modifier = Modifier.height(6.dp))
-
-                            OutlinedTextField(
+                            MRTextField(
                                 value = uiState.confirmPassword,
                                 onValueChange = { viewModel.onIntent(AuthUiIntent.OnConfirmPasswordChanged(it)) },
-                                placeholder = { Text("Re-enter new password") },
-                                modifier = Modifier.fillMaxWidth(),
+                                label = stringResource(Res.string.confirm_password_label),
+                                placeholder = stringResource(Res.string.min_password_length_hint),
                                 visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                                 trailingIcon = {
                                     IconButton(onClick = { confirmPasswordVisible = !confirmPasswordVisible }) {
@@ -316,8 +293,7 @@ fun ForgotPasswordScreen(
                                         )
                                     }
                                 },
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                                singleLine = true
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password)
                             )
                         }
                     }
@@ -329,7 +305,13 @@ fun ForgotPasswordScreen(
 
                     Spacer(modifier = Modifier.height(32.dp))
 
-                    Button(
+                    MRPrimaryButton(
+                        text = when (uiState.forgotPasswordStep) {
+                            1 -> stringResource(Res.string.proceed)
+                            2 -> stringResource(Res.string.proceed)
+                            3 -> stringResource(Res.string.save)
+                            else -> stringResource(Res.string.proceed)
+                        },
                         onClick = {
                             when (uiState.forgotPasswordStep) {
                                 1 -> viewModel.onIntent(AuthUiIntent.SendForgotPasswordOtp)
@@ -337,28 +319,8 @@ fun ForgotPasswordScreen(
                                 3 -> viewModel.onIntent(AuthUiIntent.SubmitChangePassword)
                             }
                         },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(52.dp),
-                        enabled = !uiState.isLoading,
-                        colors = ButtonDefaults.buttonColors(containerColor = ThemeBlueColor)
-                    ) {
-                        if (uiState.isLoading) {
-                            CircularProgressIndicator(color = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(24.dp))
-                        } else {
-                            Text(
-                                text = when (uiState.forgotPasswordStep) {
-                                    1 -> "Send OTP"
-                                    2 -> "Confirm"
-                                    3 -> "Confirm"
-                                    else -> "Submit"
-                                },
-                                fontSize = 16.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                    }
+                        isLoading = uiState.isLoading
+                    )
                 }
             }
         }

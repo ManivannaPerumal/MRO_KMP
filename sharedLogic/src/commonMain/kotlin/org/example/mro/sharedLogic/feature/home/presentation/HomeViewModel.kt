@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import org.example.mro.sharedLogic.core.NetworkResult
 import org.example.mro.sharedLogic.core.datastore.AuthLocalDataSource
+import org.example.mro.sharedLogic.core.network.NetworkConnectivityObserver
+import org.example.mro.sharedLogic.core.network.NetworkState
 import org.example.mro.sharedLogic.feature.home.domain.usecase.*
 
 class HomeViewModel(
@@ -19,7 +21,8 @@ class HomeViewModel(
     private val getUnreadNotificationsCountUseCase: GetUnreadNotificationsCountUseCase,
     private val getUnreadChatsCountUseCase: GetUnreadChatsCountUseCase,
     private val getActiveSubscriptionUseCase: GetActiveSubscriptionUseCase,
-    private val authLocalDataSource: AuthLocalDataSource
+    private val authLocalDataSource: AuthLocalDataSource,
+    private val networkConnectivityObserver: NetworkConnectivityObserver? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(HomeUiState())
@@ -30,6 +33,7 @@ class HomeViewModel(
 
     init {
         loadHomeData()
+        observeNetworkConnectivity()
     }
 
     fun onIntent(intent: HomeUiIntent) {
@@ -41,6 +45,25 @@ class HomeViewModel(
             is HomeUiIntent.SelectCategory -> _uiState.update { it.copy(selectedCategoryId = intent.categoryId) }
             is HomeUiIntent.SelectCountry -> selectCountry(intent.countryName, intent.countryCode, intent.currencyCode)
             HomeUiIntent.ClearError -> _uiState.update { it.copy(error = null) }
+        }
+    }
+
+    private fun observeNetworkConnectivity() {
+        val observer = networkConnectivityObserver ?: return
+        viewModelScope.launch {
+            observer.networkState.collect { state ->
+                when (state) {
+                    NetworkState.Unavailable -> {
+                        _uiState.update { it.copy(isOfflineMode = true) }
+                    }
+                    NetworkState.Available -> {
+                        if (_uiState.value.isOfflineMode) {
+                            _uiState.update { it.copy(isOfflineMode = false) }
+                            refreshHomeData()
+                        }
+                    }
+                }
+            }
         }
     }
 
@@ -61,8 +84,6 @@ class HomeViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            val homeResult = getHomePageDataUseCase(partyId, currencyCode, authToken)
-
             var notifCount = 0
             var chatCount = 0
             if (partyId != null) {
@@ -77,28 +98,38 @@ class HomeViewModel(
                 chatCount = getUnreadChatsCountUseCase(authToken)
             } catch (_: Exception) {}
 
-            when (homeResult) {
-                is NetworkResult.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            homePageData = homeResult.data,
-                            unreadNotificationsCount = notifCount,
-                            unreadChatsCount = chatCount
-                        )
+            getHomePageDataUseCase(partyId, currencyCode, authToken).collect { result ->
+                when (result) {
+                    is NetworkResult.Success -> {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                isRefreshing = false,
+                                isOfflineMode = false,
+                                homePageData = result.data,
+                                unreadNotificationsCount = notifCount,
+                                unreadChatsCount = chatCount
+                            )
+                        }
+                    }
+                    is NetworkResult.Error -> {
+                        _uiState.update {
+                            it.copy(
+                                isLoading = false,
+                                isRefreshing = false,
+                                isOfflineMode = true,
+                                error = if (it.homePageData.banners.isEmpty()) result.message else null,
+                                unreadNotificationsCount = notifCount,
+                                unreadChatsCount = chatCount
+                            )
+                        }
+                    }
+                    NetworkResult.Loading -> {
+                        if (_uiState.value.homePageData.banners.isEmpty()) {
+                            _uiState.update { state -> state.copy(isLoading = true) }
+                        }
                     }
                 }
-                is NetworkResult.Error -> {
-                    _uiState.update {
-                        it.copy(
-                            isLoading = false,
-                            error = homeResult.message,
-                            unreadNotificationsCount = notifCount,
-                            unreadChatsCount = chatCount
-                        )
-                    }
-                }
-                NetworkResult.Loading -> {}
             }
         }
     }
@@ -111,41 +142,27 @@ class HomeViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(isRefreshing = true, error = null) }
 
-            val homeResult = getHomePageDataUseCase(partyId, currencyCode, authToken)
-
-            var notifCount = 0
-            var chatCount = 0
-            if (partyId != null) {
-                try {
-                    notifCount = getUnreadNotificationsCountUseCase(partyId, authToken)
-                } catch (_: Exception) {}
-            }
-            try {
-                chatCount = getUnreadChatsCountUseCase(authToken)
-            } catch (_: Exception) {}
-
-            when (homeResult) {
-                is NetworkResult.Success -> {
-                    _uiState.update {
-                        it.copy(
-                            isRefreshing = false,
-                            homePageData = homeResult.data,
-                            unreadNotificationsCount = notifCount,
-                            unreadChatsCount = chatCount
-                        )
+            getHomePageDataUseCase(partyId, currencyCode, authToken).collect { result ->
+                when (result) {
+                    is NetworkResult.Success -> {
+                        _uiState.update {
+                            it.copy(
+                                isRefreshing = false,
+                                isOfflineMode = false,
+                                homePageData = result.data
+                            )
+                        }
                     }
-                }
-                is NetworkResult.Error -> {
-                    _uiState.update {
-                        it.copy(
-                            isRefreshing = false,
-                            error = homeResult.message,
-                            unreadNotificationsCount = notifCount,
-                            unreadChatsCount = chatCount
-                        )
+                    is NetworkResult.Error -> {
+                        _uiState.update {
+                            it.copy(
+                                isRefreshing = false,
+                                isOfflineMode = true
+                            )
+                        }
                     }
+                    NetworkResult.Loading -> {}
                 }
-                NetworkResult.Loading -> {}
             }
         }
     }
