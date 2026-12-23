@@ -31,6 +31,9 @@ sealed interface AuthKey : NavKey {
 sealed interface HomeKey : NavKey {
     @Serializable
     data object Home : HomeKey
+
+    @Serializable
+    data object Profile : HomeKey
 }
 
 // Product Feature Nested Graph Keys

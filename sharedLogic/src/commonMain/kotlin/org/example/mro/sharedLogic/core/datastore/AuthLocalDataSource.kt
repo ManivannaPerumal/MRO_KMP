@@ -15,6 +15,7 @@ class AuthLocalDataSource(private val settings: Settings) {
         private const val KEY_USER_NAME = "user_name"
         private const val KEY_EMAIL_ID = "email_id"
         private const val KEY_ROLE = "user_role"
+        private const val KEY_BIOMETRIC_ENABLED = "biometric_enabled"
     }
 
     var isLoggedIn: Boolean
@@ -52,6 +53,10 @@ class AuthLocalDataSource(private val settings: Settings) {
     var userRole: String
         get() = settings.getString(KEY_ROLE, "")
         set(value) = settings.set(KEY_ROLE, value)
+
+    var isBiometricEnabled: Boolean
+        get() = settings.getBoolean(KEY_BIOMETRIC_ENABLED, false)
+        set(value) = settings.set(KEY_BIOMETRIC_ENABLED, value)
 
     fun saveUserSession(
         token: String,

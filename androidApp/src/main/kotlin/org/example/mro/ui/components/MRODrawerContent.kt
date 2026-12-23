@@ -101,6 +101,10 @@ fun MRODrawerContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(ThemeBlueColor)
+                    .clickable {
+                        onCloseDrawer()
+                        onNavigateToItem("profile")
+                    }
                     .padding(20.dp)
             ) {
                 Column {
@@ -194,7 +198,7 @@ fun MRODrawerContent(
 
             DrawerMenuItem(title = profileTitle, icon = Icons.Default.AccountCircle) {
                 onCloseDrawer()
-                Toast.makeText(context, profileTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("profile")
             }
 
             DrawerMenuItem(title = enquiryTitle, icon = Icons.Default.Mail) {

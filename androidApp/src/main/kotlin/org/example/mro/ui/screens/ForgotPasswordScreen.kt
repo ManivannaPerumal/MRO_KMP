@@ -31,8 +31,8 @@ import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
 import org.example.mro.sharedLogic.resources.Res
 import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.components.MRPrimaryButton
+import org.example.mro.ui.components.MRScaffold
 import org.example.mro.ui.components.MRTextField
-import org.example.mro.ui.components.MRToolbar
 import org.example.mro.ui.theme.LightGrey
 import org.example.mro.ui.theme.TextColor
 import org.example.mro.ui.theme.ThemeBlueColor
@@ -151,13 +151,9 @@ fun ForgotPasswordScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            MRToolbar(
-                title = stringResource(Res.string.reset_password_title),
-                onBackClick = onBack
-            )
-        }
+    MRScaffold(
+        title = stringResource(Res.string.reset_password_title),
+        onBackClick = onBack
     ) { padding ->
         Column(
             modifier = Modifier

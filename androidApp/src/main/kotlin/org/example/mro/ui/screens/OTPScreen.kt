@@ -20,8 +20,8 @@ import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
 import org.example.mro.sharedLogic.resources.Res
 import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.components.MRPrimaryButton
+import org.example.mro.ui.components.MRScaffold
 import org.example.mro.ui.components.MRTextField
-import org.example.mro.ui.components.MRToolbar
 import org.example.mro.ui.utils.koinViewModel
 import org.jetbrains.compose.resources.stringResource
 
@@ -67,8 +67,8 @@ fun OTPScreen(
         }
     }
 
-    Scaffold(
-        topBar = { MRToolbar(title = stringResource(Res.string.otp_title)) }
+    MRScaffold(
+        title = stringResource(Res.string.otp_title)
     ) { padding ->
         Column(
             modifier = Modifier

@@ -25,7 +25,7 @@ import org.example.mro.sharedLogic.feature.product.presentation.ProductDetailVie
 import org.example.mro.sharedLogic.resources.Res
 import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.components.MRPrimaryButton
-import org.example.mro.ui.components.MRToolbar
+import org.example.mro.ui.components.MRScaffold
 import org.example.mro.ui.theme.ThemeBlueColor
 import org.example.mro.ui.utils.koinViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -58,13 +58,9 @@ fun ProductDetailScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            MRToolbar(
-                title = stringResource(Res.string.product_details_title),
-                onBackClick = onBack
-            )
-        }
+    MRScaffold(
+        title = stringResource(Res.string.product_details_title),
+        onBackClick = onBack
     ) { padding ->
         val detail = uiState.productDetail
         if (uiState.isLoading || detail == null) {

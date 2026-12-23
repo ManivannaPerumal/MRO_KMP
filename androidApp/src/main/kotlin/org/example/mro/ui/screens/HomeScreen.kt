@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import org.example.mro.R
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiIntent
+import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiState
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
 import org.example.mro.sharedLogic.feature.home.domain.model.*
 import org.example.mro.sharedLogic.feature.home.presentation.HomeUiIntent
@@ -85,13 +86,22 @@ fun HomeScreen(
     authViewModel: AuthViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val authUiState by authViewModel.uiState.collectAsStateWithLifecycle()
     var showCountryDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(showCountryDialog) {
+        if (showCountryDialog) {
+            authViewModel.onIntent(AuthUiIntent.LoadCountryCodes)
+        }
+    }
 
     HomeScreenContent(
         uiState = uiState,
+        authUiState = authUiState,
         showCountryDialog = showCountryDialog,
         onShowCountryDialogChange = { showCountryDialog = it },
         onIntent = viewModel::onIntent,
+        onAuthIntent = authViewModel::onIntent,
         onNavigateToProductDetail = onNavigateToProductDetail,
         onNavigateToSearch = onNavigateToSearch,
         onOpenDrawer = onOpenDrawer,
@@ -106,9 +116,11 @@ fun HomeScreen(
 @Composable
 fun HomeScreenContent(
     uiState: HomeUiState,
+    authUiState: AuthUiState,
     showCountryDialog: Boolean,
     onShowCountryDialogChange: (Boolean) -> Unit,
     onIntent: (HomeUiIntent) -> Unit,
+    onAuthIntent: (AuthUiIntent) -> Unit,
     onNavigateToProductDetail: (String) -> Unit,
     onNavigateToSearch: (String) -> Unit,
     onOpenDrawer: () -> Unit,
@@ -117,42 +129,92 @@ fun HomeScreenContent(
     val context = LocalContext.current
 
     if (showCountryDialog) {
-        AlertDialog(
-            onDismissRequest = { onShowCountryDialogChange(false) },
-            title = { Text(stringResource(Res.string.location_title), fontWeight = FontWeight.Bold) },
-            text = {
-                Column {
-                    Text(stringResource(Res.string.location_subtitle))
-                    Spacer(modifier = Modifier.height(12.dp))
-                    listOf(
-                        Triple("Global", "IN", "USD"),
-                        Triple("India", "91", "INR"),
-                        Triple("Singapore", "65", "SGD"),
-                        Triple("Malaysia", "60", "MYR"),
-                        Triple("United States", "1", "USD"),
-                        Triple("United Arab Emirates", "971", "AED")
-                    ).forEach { (name, code, curr) ->
-                        Text(
-                            text = "$name (+$code)",
-                            fontSize = 16.sp,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    onIntent(HomeUiIntent.SelectCountry(name, code, curr))
-                                    onShowCountryDialogChange(false)
-                                }
-                                .padding(vertical = 10.dp)
-                        )
-                        HorizontalDivider(color = LightGrey)
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = {
+                onShowCountryDialogChange(false)
+                onAuthIntent(AuthUiIntent.OnCountrySearchQueryChanged(""))
+            },
+            sheetState = sheetState,
+            modifier = Modifier.fillMaxSize(),
+            containerColor = Color.White
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp, vertical = 12.dp)
+            ) {
+                Text(
+                    text = "Select Country",
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = TextColor,
+                    modifier = Modifier.padding(bottom = 12.dp)
+                )
+
+                OutlinedTextField(
+                    value = authUiState.countrySearchQuery,
+                    onValueChange = { onAuthIntent(AuthUiIntent.OnCountrySearchQueryChanged(it)) },
+                    placeholder = { Text("Search country or dial code...") },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = ThemeBlueColor,
+                        unfocusedBorderColor = LightGrey
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                val countries = authUiState.filteredCountryCodes
+
+                if (countries.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text("No countries found", fontSize = 16.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize()
+                    ) {
+                        items(
+                            items = countries,
+                            key = { country -> "${country.countryCode}_${country.countryName}" }
+                        ) { country ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        onIntent(HomeUiIntent.SelectCountry(country.countryName, country.countryCode, country.currencyCode))
+                                        onShowCountryDialogChange(false)
+                                        onAuthIntent(AuthUiIntent.OnCountrySearchQueryChanged(""))
+                                    }
+                                    .padding(vertical = 16.dp, horizontal = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = country.countryName,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = TextColor
+                                )
+                                Text(
+                                    text = "+${country.countryCode}",
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = ThemeBlueColor
+                                )
+                            }
+                            HorizontalDivider(color = LightGrey)
+                        }
                     }
                 }
-            },
-            confirmButton = {
-                TextButton(onClick = { onShowCountryDialogChange(false) }) {
-                    Text(stringResource(Res.string.close))
-                }
             }
-        )
+        }
     }
 
     Scaffold(
@@ -1045,9 +1107,11 @@ fun HomeScreenPreview() {
                     )
                 )
             ),
+            authUiState = AuthUiState(),
             showCountryDialog = false,
             onShowCountryDialogChange = {},
             onIntent = {},
+            onAuthIntent = {},
             onNavigateToProductDetail = {},
             onNavigateToSearch = {},
             onOpenDrawer = {},

@@ -7,8 +7,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Store
+import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -16,18 +16,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import org.example.mro.sharedLogic.core.datastore.AuthLocalDataSource
+import org.example.mro.ui.components.MRAlertDialog
 import org.example.mro.ui.components.MRODrawerContent
 import org.example.mro.ui.theme.ThemeBlueColor
+import org.koin.compose.koinInject
 
 enum class HomeBottomTab(val label: String, val icon: ImageVector) {
     HOME("Home", Icons.Default.Home),
     BUYER("Buyer", Icons.Default.Favorite),
     POST_PRODUCT("Post Product", Icons.Default.Add),
     SELLER("Seller", Icons.Default.Store),
-    PROFILE("Profile", Icons.Default.Person)
+    SERVICE_PROVIDER("Service Provider", Icons.Default.Work)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -35,113 +39,168 @@ enum class HomeBottomTab(val label: String, val icon: ImageVector) {
 fun MROMainScreen(
     onNavigateToProductDetail: (String) -> Unit,
     onNavigateToSearch: (String) -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    authLocalDataSource: AuthLocalDataSource = koinInject()
 ) {
     var selectedTab by remember { mutableStateOf(HomeBottomTab.HOME) }
+    var showProfileScreen by remember { mutableStateOf(false) }
+    var showLoginDialog by remember { mutableStateOf(false) }
+
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val coroutineScope = rememberCoroutineScope()
 
-    // BackHandler: If drawer is open, close drawer first; if not on Home tab, switch to Home tab
-    BackHandler(enabled = drawerState.isOpen || selectedTab != HomeBottomTab.HOME) {
-        if (drawerState.isOpen) {
+    // Login check helper for protected tabs matching Flutter behavior
+    fun handleTabSelection(tab: HomeBottomTab) {
+        if (tab == HomeBottomTab.HOME || authLocalDataSource.isLoggedIn) {
+            selectedTab = tab
+        } else {
+            showLoginDialog = true
+        }
+    }
+
+    // BackHandler: If Profile screen is visible, hide profile; if drawer open, close drawer; else switch to Home tab
+    BackHandler(enabled = showProfileScreen || drawerState.isOpen || selectedTab != HomeBottomTab.HOME) {
+        if (showProfileScreen) {
+            showProfileScreen = false
+        } else if (drawerState.isOpen) {
             coroutineScope.launch { drawerState.close() }
         } else {
             selectedTab = HomeBottomTab.HOME
         }
     }
 
-    ModalNavigationDrawer(
-        drawerState = drawerState,
-        gesturesEnabled = true,
-        drawerContent = {
-            MRODrawerContent(
-                onCloseDrawer = {
-                    coroutineScope.launch { drawerState.close() }
-                },
-                onLogout = onLogout
-            )
-        }
-    ) {
-        Scaffold(
-            bottomBar = {
-                NavigationBar(
-                    containerColor = Color.White,
-                    tonalElevation = 8.dp
-                ) {
-                    HomeBottomTab.entries.forEach { tab ->
-                        if (tab == HomeBottomTab.POST_PRODUCT) {
-                            // Center Elevated Floating Add Button
-                            NavigationBarItem(
-                                selected = false,
-                                onClick = { selectedTab = HomeBottomTab.POST_PRODUCT },
-                                icon = {
-                                    FloatingActionButton(
-                                        onClick = { selectedTab = HomeBottomTab.POST_PRODUCT },
-                                        shape = CircleShape,
-                                        containerColor = ThemeBlueColor,
-                                        contentColor = Color.White,
-                                        modifier = Modifier.size(48.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.Add,
-                                            contentDescription = "Post Product",
-                                            modifier = Modifier.size(28.dp)
+    if (showLoginDialog) {
+        MRAlertDialog(
+            title = "Login Required",
+            message = "Please login to access this feature.",
+            confirmText = "Login",
+            dismissText = "Cancel",
+            onConfirm = {
+                showLoginDialog = false
+                onLogout()
+            },
+            onDismiss = { showLoginDialog = false }
+        )
+    }
+
+    if (showProfileScreen) {
+        ProfileScreen(
+            onNavigateBack = { showProfileScreen = false }
+        )
+    } else {
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            gesturesEnabled = true,
+            drawerContent = {
+                MRODrawerContent(
+                    onCloseDrawer = {
+                        coroutineScope.launch { drawerState.close() }
+                    },
+                    onNavigateToItem = { route ->
+                        if (route == "profile") {
+                            showProfileScreen = true
+                        }
+                    },
+                    onLogout = onLogout
+                )
+            }
+        ) {
+            Scaffold(
+                bottomBar = {
+                    NavigationBar(
+                        containerColor = Color.White,
+                        tonalElevation = 8.dp
+                    ) {
+                        HomeBottomTab.entries.forEach { tab ->
+                            if (tab == HomeBottomTab.POST_PRODUCT) {
+                                // Center Elevated Floating Add Button
+                                NavigationBarItem(
+                                    selected = false,
+                                    onClick = { handleTabSelection(HomeBottomTab.POST_PRODUCT) },
+                                    icon = {
+                                        FloatingActionButton(
+                                            onClick = { handleTabSelection(HomeBottomTab.POST_PRODUCT) },
+                                            shape = CircleShape,
+                                            containerColor = ThemeBlueColor,
+                                            contentColor = Color.White,
+                                            modifier = Modifier.size(48.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = Icons.Default.Add,
+                                                contentDescription = "Post Product",
+                                                modifier = Modifier.size(28.dp)
+                                            )
+                                        }
+                                    },
+                                    label = {
+                                        Text(
+                                            text = "Post Product",
+                                            fontSize = 10.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
                                         )
                                     }
-                                },
-                                label = { Text("Post Product", fontSize = 10.sp, fontWeight = FontWeight.SemiBold) }
-                            )
-                        } else {
-                            NavigationBarItem(
-                                selected = selectedTab == tab,
-                                onClick = { selectedTab = tab },
-                                icon = {
-                                    Icon(
-                                        imageVector = tab.icon,
-                                        contentDescription = tab.label
-                                    )
-                                },
-                                label = { Text(tab.label, fontSize = 11.sp) },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = ThemeBlueColor,
-                                    selectedTextColor = ThemeBlueColor,
-                                    unselectedIconColor = Color.Gray,
-                                    unselectedTextColor = Color.Gray,
-                                    indicatorColor = Color.White
                                 )
-                            )
+                            } else {
+                                NavigationBarItem(
+                                    selected = selectedTab == tab,
+                                    onClick = { handleTabSelection(tab) },
+                                    icon = {
+                                        Icon(
+                                            imageVector = tab.icon,
+                                            contentDescription = tab.label
+                                        )
+                                    },
+                                    label = {
+                                        Text(
+                                            text = tab.label,
+                                            fontSize = 10.5.sp,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    },
+                                    colors = NavigationBarItemDefaults.colors(
+                                        selectedIconColor = ThemeBlueColor,
+                                        selectedTextColor = ThemeBlueColor,
+                                        unselectedIconColor = Color.Gray,
+                                        unselectedTextColor = Color.Gray,
+                                        indicatorColor = Color.White
+                                    )
+                                )
+                            }
                         }
                     }
                 }
-            }
-        ) { innerPadding ->
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) {
-                when (selectedTab) {
-                    HomeBottomTab.HOME -> {
-                        HomeScreen(
-                            onNavigateToProductDetail = onNavigateToProductDetail,
-                            onNavigateToSearch = onNavigateToSearch,
-                            onOpenDrawer = {
-                                coroutineScope.launch { drawerState.open() }
-                            },
-                            onLogout = onLogout
-                        )
-                    }
-                    HomeBottomTab.BUYER -> {
-                        PlaceholderTabContent(title = "Buyer Dashboard", icon = Icons.Default.Favorite)
-                    }
-                    HomeBottomTab.POST_PRODUCT -> {
-                        PlaceholderTabContent(title = "Post New Product", icon = Icons.Default.Add)
-                    }
-                    HomeBottomTab.SELLER -> {
-                        PlaceholderTabContent(title = "Seller Dashboard", icon = Icons.Default.Store)
-                    }
-                    HomeBottomTab.PROFILE -> {
-                        PlaceholderTabContent(title = "My Profile & Services", icon = Icons.Default.Person, onLogout = onLogout)
+            ) { innerPadding ->
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) {
+                    when (selectedTab) {
+                        HomeBottomTab.HOME -> {
+                            HomeScreen(
+                                onNavigateToProductDetail = onNavigateToProductDetail,
+                                onNavigateToSearch = onNavigateToSearch,
+                                onOpenDrawer = {
+                                    coroutineScope.launch { drawerState.open() }
+                                },
+                                onLogout = onLogout
+                            )
+                        }
+                        HomeBottomTab.BUYER -> {
+                            PlaceholderTabContent(title = "Buyer Dashboard", icon = Icons.Default.Favorite)
+                        }
+                        HomeBottomTab.POST_PRODUCT -> {
+                            PlaceholderTabContent(title = "Post New Product", icon = Icons.Default.Add)
+                        }
+                        HomeBottomTab.SELLER -> {
+                            PlaceholderTabContent(title = "Seller Dashboard", icon = Icons.Default.Store)
+                        }
+                        HomeBottomTab.SERVICE_PROVIDER -> {
+                            PlaceholderTabContent(title = "Service Provider", icon = Icons.Default.Work)
+                        }
                     }
                 }
             }

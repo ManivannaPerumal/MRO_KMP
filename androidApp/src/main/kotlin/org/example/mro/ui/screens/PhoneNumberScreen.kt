@@ -32,6 +32,7 @@ import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiIntent
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
 import org.example.mro.sharedLogic.resources.Res
 import org.example.mro.sharedLogic.resources.*
+import org.example.mro.ui.components.MRScaffold
 import org.example.mro.ui.theme.LightGrey
 import org.example.mro.ui.theme.TextColor
 import org.example.mro.ui.theme.ThemeBlueColor
@@ -179,7 +180,7 @@ fun PhoneNumberScreen(
         }
     }
 
-    Scaffold { padding ->
+    MRScaffold { padding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

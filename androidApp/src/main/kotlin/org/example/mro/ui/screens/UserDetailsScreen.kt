@@ -24,8 +24,8 @@ import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
 import org.example.mro.sharedLogic.resources.Res
 import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.components.MRPrimaryButton
+import org.example.mro.ui.components.MRScaffold
 import org.example.mro.ui.components.MRTextField
-import org.example.mro.ui.components.MRToolbar
 import org.example.mro.ui.theme.TextColor
 import org.example.mro.ui.utils.koinViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -48,8 +48,8 @@ fun UserDetailsScreen(
         }
     }
 
-    Scaffold(
-        topBar = { MRToolbar(title = stringResource(Res.string.complete_registration_title)) }
+    MRScaffold(
+        title = stringResource(Res.string.complete_registration_title)
     ) { padding ->
         Column(
             modifier = Modifier
