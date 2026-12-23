@@ -210,12 +210,12 @@ fun MRODrawerContent(
 
             DrawerMenuItem(title = aboutTitle, icon = Icons.Default.Info) {
                 onCloseDrawer()
-                Toast.makeText(context, aboutTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("about")
             }
 
             DrawerMenuItem(title = termsTitle, icon = Icons.Default.Description) {
                 onCloseDrawer()
-                Toast.makeText(context, termsTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("terms")
             }
 
             if (isLoggedIn) {

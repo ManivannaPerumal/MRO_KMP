@@ -44,6 +44,7 @@ fun MROMainScreen(
 ) {
     var selectedTab by remember { mutableStateOf(HomeBottomTab.HOME) }
     var showProfileScreen by remember { mutableStateOf(false) }
+    var activeWebViewTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showLoginDialog by remember { mutableStateOf(false) }
 
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -58,9 +59,11 @@ fun MROMainScreen(
         }
     }
 
-    // BackHandler: If Profile screen is visible, hide profile; if drawer open, close drawer; else switch to Home tab
-    BackHandler(enabled = showProfileScreen || drawerState.isOpen || selectedTab != HomeBottomTab.HOME) {
-        if (showProfileScreen) {
+    // BackHandler: If WebView visible, hide webview; if Profile visible, hide profile; if drawer open, close drawer; else switch to Home
+    BackHandler(enabled = activeWebViewTarget != null || showProfileScreen || drawerState.isOpen || selectedTab != HomeBottomTab.HOME) {
+        if (activeWebViewTarget != null) {
+            activeWebViewTarget = null
+        } else if (showProfileScreen) {
             showProfileScreen = false
         } else if (drawerState.isOpen) {
             coroutineScope.launch { drawerState.close() }
@@ -83,7 +86,14 @@ fun MROMainScreen(
         )
     }
 
-    if (showProfileScreen) {
+    if (activeWebViewTarget != null) {
+        val target = activeWebViewTarget!!
+        WebViewScreen(
+            title = target.first,
+            url = target.second,
+            onNavigateBack = { activeWebViewTarget = null }
+        )
+    } else if (showProfileScreen) {
         ProfileScreen(
             onNavigateBack = { showProfileScreen = false }
         )
@@ -97,8 +107,10 @@ fun MROMainScreen(
                         coroutineScope.launch { drawerState.close() }
                     },
                     onNavigateToItem = { route ->
-                        if (route == "profile") {
-                            showProfileScreen = true
+                        when (route) {
+                            "profile" -> showProfileScreen = true
+                            "about" -> activeWebViewTarget = Pair("About MRO On Hand", "https://fnrtechnologies.com/about-us/")
+                            "terms" -> activeWebViewTarget = Pair("Terms & Conditions", "https://fnrtechnologies.com/terms-conditions/")
                         }
                     },
                     onLogout = onLogout
