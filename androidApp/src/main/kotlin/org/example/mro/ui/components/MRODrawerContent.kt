@@ -31,9 +31,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.example.mro.sharedLogic.core.NetworkResult
 import org.example.mro.sharedLogic.core.datastore.AuthLocalDataSource
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthUiIntent
 import org.example.mro.sharedLogic.feature.auth.presentation.AuthViewModel
+import org.example.mro.sharedLogic.feature.subscription.domain.model.ActiveSubscriptionDetail
+import org.example.mro.sharedLogic.feature.subscription.domain.usecase.GetActiveSubscriptionUseCase
 import org.example.mro.sharedLogic.resources.Res
 import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.theme.LightGrey
@@ -49,7 +52,8 @@ fun MRODrawerContent(
     onNavigateToItem: (String) -> Unit = {},
     onLogout: () -> Unit,
     authViewModel: AuthViewModel = koinViewModel(),
-    authLocalDataSource: AuthLocalDataSource = koinInject()
+    authLocalDataSource: AuthLocalDataSource = koinInject(),
+    getActiveSubscriptionUseCase: GetActiveSubscriptionUseCase = koinInject()
 ) {
     val context = LocalContext.current
     var showLogoutDialog by remember { mutableStateOf(false) }
@@ -57,7 +61,26 @@ fun MRODrawerContent(
     val name = authLocalDataSource.userName.ifBlank { "User" }
     val mobile = authLocalDataSource.mobileNumber
     val countryCode = authLocalDataSource.countryCode.ifBlank { "91" }
+    val partyId = authLocalDataSource.partyId
+    val authToken = authLocalDataSource.authToken
     val isLoggedIn = authLocalDataSource.isLoggedIn
+
+    var activeSubscription by remember { mutableStateOf<ActiveSubscriptionDetail?>(null) }
+
+    LaunchedEffect(isLoggedIn, partyId) {
+        if (isLoggedIn && partyId.isNotBlank()) {
+            when (val result = getActiveSubscriptionUseCase(partyId, authToken)) {
+                is NetworkResult.Success -> {
+                    activeSubscription = result.data
+                }
+                else -> {
+                    activeSubscription = null
+                }
+            }
+        } else {
+            activeSubscription = null
+        }
+    }
 
     val subTitle = stringResource(Res.string.subscription)
     val addProductTitle = stringResource(Res.string.add_product)
@@ -136,28 +159,51 @@ fun MRODrawerContent(
                         }
                     }
 
-                    if (isLoggedIn) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
+                    val sub = activeSubscription
+                    if (isLoggedIn && sub != null && sub.validUntilDate.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(10.dp))
+                        Column(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(Color.White.copy(alpha = 0.2f))
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(Color.White.copy(alpha = 0.18f))
+                                .padding(horizontal = 10.dp, vertical = 6.dp)
                         ) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = "Subscribed",
-                                tint = Color(0xFFFFD700),
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text(
-                                text = stringResource(Res.string.member_badge),
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Star,
+                                    contentDescription = "Subscribed",
+                                    tint = Color(0xFFFFD700),
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "SUBSCRIBED",
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color.White
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${sub.currency} ${sub.amountPaid}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White.copy(alpha = 0.9f)
+                                )
+                                Text(
+                                    text = "Valid Till : ${sub.validUntilDate}",
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color.White.copy(alpha = 0.9f)
+                                )
+                            }
                         }
                     }
                 }
@@ -168,7 +214,7 @@ fun MRODrawerContent(
             // Menu Items
             DrawerMenuItem(title = subTitle, icon = Icons.Default.LocalOffer) {
                 onCloseDrawer()
-                Toast.makeText(context, subTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("subscription")
             }
 
             DrawerMenuItem(title = addProductTitle, icon = Icons.Default.Add) {
@@ -203,7 +249,7 @@ fun MRODrawerContent(
 
             DrawerMenuItem(title = enquiryTitle, icon = Icons.Default.Mail) {
                 onCloseDrawer()
-                Toast.makeText(context, enquiryTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("enquiry")
             }
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = LightGrey)

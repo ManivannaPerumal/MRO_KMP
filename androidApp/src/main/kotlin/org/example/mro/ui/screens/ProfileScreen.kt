@@ -1,6 +1,5 @@
 package org.example.mro.ui.screens
 
-import android.widget.Toast
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,13 +39,17 @@ import org.example.mro.sharedLogic.feature.profile.presentation.ProfileUiEffect
 import org.example.mro.sharedLogic.feature.profile.presentation.ProfileUiIntent
 import org.example.mro.sharedLogic.feature.profile.presentation.ProfileUiState
 import org.example.mro.sharedLogic.feature.profile.presentation.ProfileViewModel
+import org.example.mro.sharedLogic.resources.Res
+import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.components.MRPrimaryButton
 import org.example.mro.ui.components.MRScaffold
+import org.example.mro.ui.components.MRSnackbarHost
 import org.example.mro.ui.components.MRTextField
 import org.example.mro.ui.components.shimmerEffect
 import org.example.mro.ui.theme.LightGrey
 import org.example.mro.ui.theme.ThemeBlueColor
 import org.example.mro.ui.utils.koinViewModel
+import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -54,8 +57,8 @@ fun ProfileScreen(
     onNavigateBack: (() -> Unit)? = null,
     viewModel: ProfileViewModel = koinViewModel()
 ) {
-    val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
     val handleBackClick: () -> Unit = remember(onNavigateBack, backDispatcher) {
@@ -72,17 +75,16 @@ fun ProfileScreen(
         viewModel.uiEffect.collect { effect ->
             when (effect) {
                 is ProfileUiEffect.ShowToast -> {
-                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+                    snackbarHostState.showSnackbar(message = effect.message)
                 }
-                ProfileUiEffect.ProfileUpdatedSuccess -> {
-                    Toast.makeText(context, "Profile updated successfully!", Toast.LENGTH_SHORT).show()
-                }
+                ProfileUiEffect.ProfileUpdatedSuccess -> {}
             }
         }
     }
 
     ProfileScreenContent(
         uiState = uiState,
+        snackbarHostState = snackbarHostState,
         onIntent = viewModel::onIntent,
         onNavigateBack = handleBackClick
     )
@@ -92,15 +94,17 @@ fun ProfileScreen(
 @Composable
 fun ProfileScreenContent(
     uiState: ProfileUiState,
+    snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     onIntent: (ProfileUiIntent) -> Unit,
     onNavigateBack: (() -> Unit)? = null
 ) {
     var showCountryBottomSheet by remember { mutableStateOf(false) }
 
     MRScaffold(
-        title = "Profile",
+        title = stringResource(Res.string.profile_title),
         onBackClick = onNavigateBack,
-        containerColor = Color.White
+        containerColor = Color.White,
+        snackbarHost = { MRSnackbarHost(hostState = snackbarHostState) }
     ) { innerPadding ->
         Box(
             modifier = Modifier
@@ -152,7 +156,7 @@ fun ProfileScreenContent(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Subscription Status: ",
+                                text = stringResource(Res.string.subscription_status_prefix),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = Color.Black
@@ -185,13 +189,13 @@ fun ProfileScreenContent(
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = Icons.Default.Fingerprint,
-                                    contentDescription = "Biometrics",
+                                    contentDescription = stringResource(Res.string.biometrics_lock),
                                     tint = ThemeBlueColor,
                                     modifier = Modifier.size(24.dp)
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Text(
-                                    text = "Biometrics Lock",
+                                    text = stringResource(Res.string.biometrics_lock),
                                     fontSize = 15.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = Color.Black
@@ -215,7 +219,7 @@ fun ProfileScreenContent(
                     // Form Inputs
                     // 1. Mobile Number (Disabled / Read-only)
                     Text(
-                        text = "Mobile Number",
+                        text = stringResource(Res.string.mobile_number_label),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.Black,
@@ -262,8 +266,8 @@ fun ProfileScreenContent(
                     MRTextField(
                         value = uiState.name,
                         onValueChange = { onIntent(ProfileUiIntent.OnNameChanged(it)) },
-                        label = "Name",
-                        placeholder = "Enter your name",
+                        label = stringResource(Res.string.name),
+                        placeholder = stringResource(Res.string.enter_your_name),
                         leadingIcon = {
                             Icon(Icons.Default.AccountCircle, contentDescription = "Name", tint = ThemeBlueColor)
                         }
@@ -275,8 +279,8 @@ fun ProfileScreenContent(
                     MRTextField(
                         value = uiState.email,
                         onValueChange = { onIntent(ProfileUiIntent.OnEmailChanged(it)) },
-                        label = "Email Address",
-                        placeholder = "Enter your email",
+                        label = stringResource(Res.string.email_address_label),
+                        placeholder = stringResource(Res.string.enter_email_placeholder),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                         leadingIcon = {
                             Icon(Icons.Default.Email, contentDescription = "Email", tint = ThemeBlueColor)
@@ -289,8 +293,8 @@ fun ProfileScreenContent(
                     MRTextField(
                         value = uiState.address,
                         onValueChange = { onIntent(ProfileUiIntent.OnAddressChanged(it)) },
-                        label = "Address",
-                        placeholder = "Enter address",
+                        label = stringResource(Res.string.address_label),
+                        placeholder = stringResource(Res.string.enter_address_placeholder),
                         leadingIcon = {
                             Icon(Icons.Default.LocationOn, contentDescription = "Address", tint = ThemeBlueColor)
                         }
@@ -302,8 +306,8 @@ fun ProfileScreenContent(
                     MRTextField(
                         value = uiState.city,
                         onValueChange = { onIntent(ProfileUiIntent.OnCityChanged(it)) },
-                        label = "City",
-                        placeholder = "Enter city",
+                        label = stringResource(Res.string.city_label),
+                        placeholder = stringResource(Res.string.enter_city_placeholder),
                         leadingIcon = {
                             Icon(Icons.Default.LocationCity, contentDescription = "City", tint = ThemeBlueColor)
                         }
@@ -315,8 +319,8 @@ fun ProfileScreenContent(
                     MRTextField(
                         value = uiState.pincode,
                         onValueChange = { onIntent(ProfileUiIntent.OnPincodeChanged(it)) },
-                        label = "PinCode",
-                        placeholder = "Enter pincode",
+                        label = stringResource(Res.string.pincode),
+                        placeholder = stringResource(Res.string.enter_pincode_placeholder),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         leadingIcon = {
                             Icon(Icons.Default.Pin, contentDescription = "PinCode", tint = ThemeBlueColor)
@@ -329,8 +333,8 @@ fun ProfileScreenContent(
                     MRTextField(
                         value = uiState.referredBy,
                         onValueChange = { if (it.length <= 6) onIntent(ProfileUiIntent.OnReferredByChanged(it)) },
-                        label = "Referred By (Optional)",
-                        placeholder = "Enter referral code",
+                        label = stringResource(Res.string.referred_by),
+                        placeholder = stringResource(Res.string.enter_referral_code),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         leadingIcon = {
                             Icon(Icons.Default.PersonAdd, contentDescription = "Referred By", tint = ThemeBlueColor)
@@ -341,7 +345,7 @@ fun ProfileScreenContent(
 
                     // 8. Country Selector
                     Text(
-                        text = "Country",
+                        text = stringResource(Res.string.country),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = Color.Black,
@@ -373,13 +377,13 @@ fun ProfileScreenContent(
                                 )
                                 Spacer(modifier = Modifier.width(10.dp))
                                 Text(
-                                    text = uiState.selectedCountry?.countryName ?: "Select Country",
+                                    text = uiState.selectedCountry?.countryName ?: stringResource(Res.string.select_country),
                                     fontSize = 15.sp,
                                     color = if (uiState.selectedCountry != null) Color.Black else Color.Gray
                                 )
                             }
                             Text(
-                                text = "Change",
+                                text = stringResource(Res.string.change),
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 color = ThemeBlueColor
@@ -391,7 +395,7 @@ fun ProfileScreenContent(
 
                     // Submit Button
                     MRPrimaryButton(
-                        text = "Update Profile",
+                        text = stringResource(Res.string.update_profile),
                         onClick = { onIntent(ProfileUiIntent.SubmitProfileUpdate) },
                         isLoading = uiState.isUpdating,
                         modifier = Modifier.fillMaxWidth()

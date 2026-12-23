@@ -104,4 +104,36 @@
     <string name="seller_information">Seller Information</string>
     <string name="description">Description</string>
     <string name="contact_seller">Contact Seller</string>
+
+    <!-- Profile & Enquiry Strings -->
+    <string name="profile_title">Profile</string>
+    <string name="subscription_status_prefix">Subscription Status: </string>
+    <string name="biometrics_lock">Biometrics Lock</string>
+    <string name="pincode">PinCode</string>
+    <string name="referred_by">Referred By (Optional)</string>
+    <string name="enter_referral_code">Enter referral code</string>
+    <string name="country">Country</string>
+    <string name="select_country">Select Country</string>
+    <string name="update_profile">Update Profile</string>
+    <string name="search_country">Search country or dial code...</string>
+    <string name="change">Change</string>
+    <string name="enquiry_title">Enquiry</string>
+    <string name="name">Name</string>
+    <string name="enter_your_name">Enter your name</string>
+    <string name="phone_number">Phone Number</string>
+    <string name="enter_phone_number">Enter phone number</string>
+    <string name="user_type">User Type</string>
+    <string name="select_user_type">Select User Type</string>
+    <string name="comments">Comments</string>
+    <string name="enter_comments">Enter your comments or enquiry details...</string>
+    <string name="submit">Submit</string>
+    <string name="login_required_title">Login Required</string>
+    <string name="login_required_message">Please login to access this feature.</string>
+
+    <!-- Subscription Module Strings -->
+    <string name="subscription_plans_title">Subscription Plans</string>
+    <string name="active_subscription">Active Subscription</string>
+    <string name="paid_prefix">Paid: </string>
+    <string name="valid_till_prefix">Valid Till: </string>
+    <string name="subscribe_now">Subscribe Now</string>
 </resources>

@@ -5,5 +5,7 @@ val appModules = listOf(
     authModule,
     homeModule,
     productModule,
-    profileModule
+    profileModule,
+    enquiryModule,
+    subscriptionModule
 )

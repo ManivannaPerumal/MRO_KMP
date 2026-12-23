@@ -21,9 +21,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import org.example.mro.sharedLogic.core.datastore.AuthLocalDataSource
+import org.example.mro.sharedLogic.resources.Res
+import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.components.MRAlertDialog
 import org.example.mro.ui.components.MRODrawerContent
 import org.example.mro.ui.theme.ThemeBlueColor
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 
 enum class HomeBottomTab(val label: String, val icon: ImageVector) {
@@ -44,6 +47,8 @@ fun MROMainScreen(
 ) {
     var selectedTab by remember { mutableStateOf(HomeBottomTab.HOME) }
     var showProfileScreen by remember { mutableStateOf(false) }
+    var showEnquiryScreen by remember { mutableStateOf(false) }
+    var showSubscriptionScreen by remember { mutableStateOf(false) }
     var activeWebViewTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showLoginDialog by remember { mutableStateOf(false) }
 
@@ -59,12 +64,16 @@ fun MROMainScreen(
         }
     }
 
-    // BackHandler: If WebView visible, hide webview; if Profile visible, hide profile; if drawer open, close drawer; else switch to Home
-    BackHandler(enabled = activeWebViewTarget != null || showProfileScreen || drawerState.isOpen || selectedTab != HomeBottomTab.HOME) {
+    // BackHandler: If WebView visible, hide webview; if Profile, Enquiry, or Subscription visible, hide them; if drawer open, close drawer; else switch to Home
+    BackHandler(enabled = activeWebViewTarget != null || showProfileScreen || showEnquiryScreen || showSubscriptionScreen || drawerState.isOpen || selectedTab != HomeBottomTab.HOME) {
         if (activeWebViewTarget != null) {
             activeWebViewTarget = null
         } else if (showProfileScreen) {
             showProfileScreen = false
+        } else if (showEnquiryScreen) {
+            showEnquiryScreen = false
+        } else if (showSubscriptionScreen) {
+            showSubscriptionScreen = false
         } else if (drawerState.isOpen) {
             coroutineScope.launch { drawerState.close() }
         } else {
@@ -74,10 +83,10 @@ fun MROMainScreen(
 
     if (showLoginDialog) {
         MRAlertDialog(
-            title = "Login Required",
-            message = "Please login to access this feature.",
-            confirmText = "Login",
-            dismissText = "Cancel",
+            title = stringResource(Res.string.login_required_title),
+            message = stringResource(Res.string.login_required_message),
+            confirmText = stringResource(Res.string.login),
+            dismissText = stringResource(Res.string.cancel),
             onConfirm = {
                 showLoginDialog = false
                 onLogout()
@@ -85,6 +94,9 @@ fun MROMainScreen(
             onDismiss = { showLoginDialog = false }
         )
     }
+
+    val aboutTitleString = stringResource(Res.string.about_mro)
+    val termsTitleString = stringResource(Res.string.terms_and_conditions)
 
     if (activeWebViewTarget != null) {
         val target = activeWebViewTarget!!
@@ -96,6 +108,14 @@ fun MROMainScreen(
     } else if (showProfileScreen) {
         ProfileScreen(
             onNavigateBack = { showProfileScreen = false }
+        )
+    } else if (showEnquiryScreen) {
+        EnquiryScreen(
+            onNavigateBack = { showEnquiryScreen = false }
+        )
+    } else if (showSubscriptionScreen) {
+        SubscriptionScreen(
+            onNavigateBack = { showSubscriptionScreen = false }
         )
     } else {
         ModalNavigationDrawer(
@@ -109,8 +129,10 @@ fun MROMainScreen(
                     onNavigateToItem = { route ->
                         when (route) {
                             "profile" -> showProfileScreen = true
-                            "about" -> activeWebViewTarget = Pair("About MRO On Hand", "https://fnrtechnologies.com/about-us/")
-                            "terms" -> activeWebViewTarget = Pair("Terms & Conditions", "https://fnrtechnologies.com/terms-conditions/")
+                            "enquiry" -> showEnquiryScreen = true
+                            "subscription" -> showSubscriptionScreen = true
+                            "about" -> activeWebViewTarget = Pair(aboutTitleString, "https://fnrtechnologies.com/about-us/")
+                            "terms" -> activeWebViewTarget = Pair(termsTitleString, "https://fnrtechnologies.com/terms-conditions/")
                         }
                     },
                     onLogout = onLogout
