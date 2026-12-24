@@ -79,6 +79,7 @@ import org.example.mro.ui.utils.koinViewModel
 @Composable
 fun HomeScreen(
     onNavigateToProductDetail: (String) -> Unit,
+    onNavigateToCategorySearch: (String, String, String) -> Unit = { _, _, _ -> },
     onNavigateToSearch: (String) -> Unit,
     onOpenDrawer: () -> Unit = {},
     onLogout: () -> Unit = {},
@@ -103,6 +104,7 @@ fun HomeScreen(
         onIntent = viewModel::onIntent,
         onAuthIntent = authViewModel::onIntent,
         onNavigateToProductDetail = onNavigateToProductDetail,
+        onNavigateToCategorySearch = onNavigateToCategorySearch,
         onNavigateToSearch = onNavigateToSearch,
         onOpenDrawer = onOpenDrawer,
         onLogout = {
@@ -122,6 +124,7 @@ fun HomeScreenContent(
     onIntent: (HomeUiIntent) -> Unit,
     onAuthIntent: (AuthUiIntent) -> Unit,
     onNavigateToProductDetail: (String) -> Unit,
+    onNavigateToCategorySearch: (String, String, String) -> Unit = { _, _, _ -> },
     onNavigateToSearch: (String) -> Unit,
     onOpenDrawer: () -> Unit,
     onLogout: () -> Unit
@@ -260,7 +263,7 @@ fun HomeScreenContent(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             IconButton(
-                                onClick = { onNavigateToSearch("") },
+                                onClick = { onNavigateToCategorySearch("", "", "") },
                                 modifier = Modifier.size(36.dp)
                             ) {
                                 Icon(
@@ -446,7 +449,7 @@ fun HomeScreenContent(
                                     categories = uiState.homePageData.categories,
                                     isExpanded = uiState.isCategoriesExpanded,
                                     onToggleExpand = { onIntent(HomeUiIntent.ToggleCategoriesExpand) },
-                                    onSelectCategory = { onNavigateToSearch(it.name) }
+                                    onSelectCategory = { onNavigateToCategorySearch(it.id, it.name, "") }
                                 )
                                 Spacer(modifier = Modifier.height(20.dp))
                             }
@@ -621,28 +624,30 @@ fun CategoriesGridSection(
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .fillMaxWidth()
+                                        .clip(RoundedCornerShape(10.dp))
                                         .clickable { onToggleExpand() }
-                                        .padding(4.dp)
+                                        .padding(2.dp)
                                 ) {
                                     Surface(
-                                        modifier = Modifier.size(50.dp),
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = LightGrey
+                                        modifier = Modifier.size(64.dp),
+                                        shape = RoundedCornerShape(12.dp),
+                                        color = LightGrey,
+                                        shadowElevation = 2.dp
                                     ) {
                                         Box(contentAlignment = Alignment.Center) {
                                             Icon(
                                                 imageVector = if (isExpanded) Icons.Default.ArrowDropUp else Icons.Default.ArrowDropDown,
                                                 contentDescription = if (isExpanded) "Less" else "More",
                                                 tint = TextColor,
-                                                modifier = Modifier.size(32.dp)
+                                                modifier = Modifier.size(36.dp)
                                             )
                                         }
                                     }
-                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Spacer(modifier = Modifier.height(6.dp))
                                     Text(
                                         text = if (isExpanded) stringResource(Res.string.see_less) else stringResource(Res.string.see_more),
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Bold,
                                         color = TextColor
                                     )
@@ -661,32 +666,42 @@ fun CategoryGridItem(category: Category, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
             .clickable { onClick() }
-            .padding(4.dp)
+            .padding(2.dp)
     ) {
         Surface(
-            modifier = Modifier.size(50.dp),
-            shape = RoundedCornerShape(8.dp),
-            color = LightGrey
+            modifier = Modifier.size(64.dp),
+            shape = RoundedCornerShape(12.dp),
+            color = LightGrey,
+            shadowElevation = 2.dp
         ) {
-            AsyncImage(
-                model = category.imageUrl,
-                contentDescription = category.name,
-                modifier = Modifier.fillMaxSize().padding(6.dp),
-                contentScale = ContentScale.Fit,
-                onError = { println("[CoilImageError] Category image failed: ${category.imageUrl}, cause: ${it.result.throwable}") }
-            )
+            Box(
+                modifier = Modifier.fillMaxSize(),
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = category.imageUrl,
+                    contentDescription = category.name,
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(4.dp),
+                    contentScale = ContentScale.Crop,
+                    onError = { println("[CoilImageError] Category image failed: ${category.imageUrl}, cause: ${it.result.throwable}") }
+                )
+            }
         }
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = category.name,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             color = TextColor,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            lineHeight = 15.sp
         )
     }
 }

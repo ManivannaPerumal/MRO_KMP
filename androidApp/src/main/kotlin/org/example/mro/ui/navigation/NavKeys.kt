@@ -40,4 +40,11 @@ sealed interface HomeKey : NavKey {
 sealed interface ProductKey : NavKey {
     @Serializable
     data class ProductDetail(val productId: String) : ProductKey
+
+    @Serializable
+    data class CategorySearch(
+        val categoryId: String = "",
+        val categoryName: String = "",
+        val initialQuery: String = ""
+    ) : ProductKey
 }

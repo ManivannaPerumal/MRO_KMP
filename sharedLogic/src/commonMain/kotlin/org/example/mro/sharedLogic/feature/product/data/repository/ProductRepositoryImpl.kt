@@ -32,7 +32,7 @@ class ProductRepositoryImpl(
     ): NetworkResult<List<ProductDetail>> {
         return try {
             val response = remoteDataSource.searchProducts(query, categoryId, authToken)
-            val dtos = response.products ?: emptyList()
+            val dtos = response.content?.productsList?.content ?: emptyList()
             NetworkResult.Success(dtos.map { mapDtoToDetail(it) })
         } catch (e: Exception) {
             NetworkResult.Error(message = e.message ?: "Search failed", throwable = e)

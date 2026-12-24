@@ -187,4 +187,14 @@
     <string name="following">Following</string>
     <string name="detail_product_title">Detail Product</string>
     <string name="seller_label">Seller</string>
+
+    <!-- Category Search Strings -->
+    <string name="search_products">Search Products</string>
+    <string name="search_products_placeholder">Search products...</string>
+    <string name="all_categories">All Categories</string>
+    <string name="sort_by">Sort By</string>
+    <string name="price_high_first">Price High First</string>
+    <string name="price_low_first">Price Low First</string>
+    <string name="date_recent_first">Date Recent First</string>
+    <string name="date_old_first">Date Oldest First</string>
 </resources>

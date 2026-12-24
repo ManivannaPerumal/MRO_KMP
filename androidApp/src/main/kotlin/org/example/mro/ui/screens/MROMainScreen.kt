@@ -42,6 +42,7 @@ enum class HomeBottomTab(val label: String, val icon: ImageVector) {
 @Composable
 fun MROMainScreen(
     onNavigateToProductDetail: (String) -> Unit,
+    onNavigateToCategorySearch: (String, String, String) -> Unit = { _, _, _ -> },
     onNavigateToSearch: (String) -> Unit,
     onLogout: () -> Unit,
     authLocalDataSource: AuthLocalDataSource = koinInject()
@@ -247,6 +248,7 @@ fun MROMainScreen(
                         HomeBottomTab.HOME -> {
                             HomeScreen(
                                 onNavigateToProductDetail = onNavigateToProductDetail,
+                                onNavigateToCategorySearch = onNavigateToCategorySearch,
                                 onNavigateToSearch = onNavigateToSearch,
                                 onOpenDrawer = {
                                     coroutineScope.launch { drawerState.open() }

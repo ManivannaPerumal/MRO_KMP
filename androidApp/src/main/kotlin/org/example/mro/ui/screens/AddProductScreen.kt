@@ -68,6 +68,7 @@ import org.example.mro.ui.components.MRPrimaryButton
 import org.example.mro.ui.components.MRScaffold
 import org.example.mro.ui.components.MRSnackbarHost
 import org.example.mro.ui.components.MRTextField
+import org.example.mro.ui.components.shimmerEffect
 import org.example.mro.ui.theme.LightGrey
 import org.example.mro.ui.theme.TextColor
 import org.example.mro.ui.theme.ThemeBlueColor
@@ -218,10 +219,7 @@ fun AddProductScreenContent(
                 .padding(innerPadding)
         ) {
             if (uiState.isLoading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
-                    color = ThemeBlueColor
-                )
+                AddProductScreenShimmer()
             } else if (!uiState.isSubscribed) {
                 // Subscription Required Guard Card
                 Column(
@@ -1135,6 +1133,54 @@ fun AddProductScreenContent(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+fun AddProductScreenShimmer(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        repeat(5) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .shimmerEffect()
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(110.dp)
+                .clip(RoundedCornerShape(12.dp))
+                .shimmerEffect()
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(90.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .shimmerEffect()
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .height(90.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .shimmerEffect()
+            )
         }
     }
 }

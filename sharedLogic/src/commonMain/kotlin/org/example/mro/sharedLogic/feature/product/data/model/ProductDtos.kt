@@ -42,7 +42,17 @@ data class ProductDetailResponseDto(
 
 @Serializable
 data class SearchProductResponseDto(
-    @SerialName("status") val status: Boolean? = null,
-    @SerialName("message") val message: String? = null,
-    @SerialName("products") val products: List<ProductDetailDto>? = null
+    @SerialName("content") val content: SearchProductContentContainerDto? = null,
+    @SerialName("responseMsg") val responseMsg: String? = null,
+    @SerialName("responseCode") val responseCode: Int? = null
+)
+
+@Serializable
+data class SearchProductContentContainerDto(
+    @SerialName("productsList") val productsList: SearchProductsPageDto? = null
+)
+
+@Serializable
+data class SearchProductsPageDto(
+    @SerialName("content") val content: List<ProductDetailDto>? = null
 )

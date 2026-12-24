@@ -26,6 +26,7 @@ import org.example.mro.sharedLogic.feature.product.domain.usecase.ToggleFavourit
 import org.example.mro.sharedLogic.feature.product.domain.usecase.UpdateSoldOutUseCase
 import org.example.mro.sharedLogic.feature.product.domain.usecase.UploadProductImageUseCase
 import org.example.mro.sharedLogic.feature.product.presentation.AddProductViewModel
+import org.example.mro.sharedLogic.feature.product.presentation.CategorySearchViewModel
 import org.example.mro.sharedLogic.feature.product.presentation.ProductDetailViewModel
 import org.example.mro.sharedLogic.feature.product.presentation.SellerProductViewModel
 import org.koin.core.module.dsl.factoryOf
@@ -66,4 +67,5 @@ val productModule = module {
     factoryOf(::ProductDetailViewModel)
     factoryOf(::AddProductViewModel)
     factoryOf(::SellerProductViewModel)
+    factoryOf(::CategorySearchViewModel)
 }

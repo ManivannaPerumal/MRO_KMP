@@ -15,7 +15,12 @@ fun EntryProviderScope<NavKey>.homeNavGraph(
             onNavigateToProductDetail = { productId ->
                 navigator.navigate(ProductKey.ProductDetail(productId))
             },
-            onNavigateToSearch = { _ -> },
+            onNavigateToCategorySearch = { catId, catName, initialQuery ->
+                navigator.navigate(ProductKey.CategorySearch(catId, catName, initialQuery))
+            },
+            onNavigateToSearch = { query ->
+                navigator.navigate(ProductKey.CategorySearch("", "", query))
+            },
             onLogout = {
                 navigator.clearAndNavigate(AuthKey.PhoneNumber)
             }
