@@ -130,7 +130,8 @@ class HomeRepositoryImpl(
 
     override suspend fun getCategoryMaster(): NetworkResult<List<Category>> {
         return try {
-            val dtos = remoteDataSource.getCategoryMaster()
+            val response = remoteDataSource.getCategoryMaster()
+            val dtos = response.content?.categoryMasterList ?: emptyList()
             val categories = dtos.map {
                 Category(
                     id = it.categoryId?.toString() ?: "",

@@ -131,6 +131,9 @@ fun MROMainScreen(
                             "profile" -> showProfileScreen = true
                             "enquiry" -> showEnquiryScreen = true
                             "subscription" -> showSubscriptionScreen = true
+                            "post_product" -> handleTabSelection(HomeBottomTab.POST_PRODUCT)
+                            "service_provider" -> handleTabSelection(HomeBottomTab.SERVICE_PROVIDER)
+                            "buyer" -> handleTabSelection(HomeBottomTab.BUYER)
                             "about" -> activeWebViewTarget = Pair(aboutTitleString, "https://fnrtechnologies.com/about-us/")
                             "terms" -> activeWebViewTarget = Pair(termsTitleString, "https://fnrtechnologies.com/terms-conditions/")
                         }
@@ -227,13 +230,19 @@ fun MROMainScreen(
                             PlaceholderTabContent(title = "Buyer Dashboard", icon = Icons.Default.Favorite)
                         }
                         HomeBottomTab.POST_PRODUCT -> {
-                            PlaceholderTabContent(title = "Post New Product", icon = Icons.Default.Add)
+                            AddProductScreen(
+                                isProduct = true,
+                                onNavigateToSubscription = { showSubscriptionScreen = true }
+                            )
                         }
                         HomeBottomTab.SELLER -> {
                             PlaceholderTabContent(title = "Seller Dashboard", icon = Icons.Default.Store)
                         }
                         HomeBottomTab.SERVICE_PROVIDER -> {
-                            PlaceholderTabContent(title = "Service Provider", icon = Icons.Default.Work)
+                            AddProductScreen(
+                                isProduct = false,
+                                onNavigateToSubscription = { showSubscriptionScreen = true }
+                            )
                         }
                     }
                 }

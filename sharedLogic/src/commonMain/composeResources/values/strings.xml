@@ -136,4 +136,31 @@
     <string name="paid_prefix">Paid: </string>
     <string name="valid_till_prefix">Valid Till: </string>
     <string name="subscribe_now">Subscribe Now</string>
+
+    <!-- Add Product & Service Strings -->
+    <string name="add_new_product_title">Add New Product</string>
+    <string name="add_new_service_title">Add New Service Provider</string>
+    <string name="subscription_required_title">Subscription Required</string>
+    <string name="subscription_required_message">You need an active subscription to post products and services on MRO Marketplace.</string>
+    <string name="product_name_label">Product Name</string>
+    <string name="enter_product_name">Enter product name</string>
+    <string name="category_label">Category</string>
+    <string name="select_category">Select Category</string>
+    <string name="price_label">Price</string>
+    <string name="enter_price">Enter price</string>
+    <string name="min_qty_label">Minimum Order Quantity</string>
+    <string name="enter_min_qty">Enter min quantity</string>
+    <string name="serial_model_number">Serial / Model Number</string>
+    <string name="industrial_type">Industrial Type</string>
+    <string name="product_condition">Product Condition</string>
+    <string name="delivery_in">Delivery In</string>
+    <string name="select_delivery">Select Delivery</string>
+    <string name="service_title_label">Service Title</string>
+    <string name="enter_service_title">Enter service title</string>
+    <string name="company_name_label">Company Name</string>
+    <string name="enter_company_name">Enter company name</string>
+    <string name="contact_name_label">Contact Person Name</string>
+    <string name="enter_contact_name">Enter contact person name</string>
+    <string name="contact_phone_label">Contact Phone Number</string>
+    <string name="enter_contact_phone">Enter contact phone number</string>
 </resources>

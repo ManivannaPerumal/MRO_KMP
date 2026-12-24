@@ -14,6 +14,18 @@ data class CategoryDto(
 }
 
 @Serializable
+data class CategoryMasterResponseDto(
+    @SerialName("content") val content: CategoryMasterContentDto? = null,
+    @SerialName("responseMsg") val responseMsg: String? = null,
+    @SerialName("responseCode") val responseCode: Int? = null
+)
+
+@Serializable
+data class CategoryMasterContentDto(
+    @SerialName("categoryMasterList") val categoryMasterList: List<CategoryDto>? = null
+)
+
+@Serializable
 data class BannerDto(
     @SerialName("banner_id") val bannerId1: Long? = null,
     @SerialName("bannerId") val bannerId2: Long? = null,

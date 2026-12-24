@@ -22,7 +22,7 @@ class HomeRemoteDataSource(private val client: HttpClient) {
         }.body()
     }
 
-    suspend fun getCategoryMaster(): List<CategoryDto> {
+    suspend fun getCategoryMaster(): CategoryMasterResponseDto {
         return client.get(ApiConstants.GET_CATEGORY_MASTER).body()
     }
 

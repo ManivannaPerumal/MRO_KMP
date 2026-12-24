@@ -1,6 +1,5 @@
 package org.example.mro.ui.components
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -26,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -219,27 +217,27 @@ fun MRODrawerContent(
 
             DrawerMenuItem(title = addProductTitle, icon = Icons.Default.Add) {
                 onCloseDrawer()
-                Toast.makeText(context, addProductTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("post_product")
             }
 
             DrawerMenuItem(title = addServiceTitle, icon = Icons.Default.HomeRepairService) {
                 onCloseDrawer()
-                Toast.makeText(context, addServiceTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("service_provider")
             }
 
             DrawerMenuItem(title = allProductsTitle, icon = Icons.Default.Inventory2) {
                 onCloseDrawer()
-                Toast.makeText(context, allProductsTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("buyer")
             }
 
             DrawerMenuItem(title = servicesTitle, icon = Icons.Default.Work) {
                 onCloseDrawer()
-                Toast.makeText(context, servicesTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("service_provider")
             }
 
             DrawerMenuItem(title = chatTitle, icon = Icons.AutoMirrored.Filled.Chat) {
                 onCloseDrawer()
-                Toast.makeText(context, chatTitle, Toast.LENGTH_SHORT).show()
+                onNavigateToItem("chat")
             }
 
             DrawerMenuItem(title = profileTitle, icon = Icons.Default.AccountCircle) {
@@ -252,7 +250,7 @@ fun MRODrawerContent(
                 onNavigateToItem("enquiry")
             }
 
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = LightGrey)
+            HorizontalDivider(color = LightGrey, modifier = Modifier.padding(vertical = 8.dp))
 
             DrawerMenuItem(title = aboutTitle, icon = Icons.Default.Info) {
                 onCloseDrawer()
@@ -265,48 +263,43 @@ fun MRODrawerContent(
             }
 
             if (isLoggedIn) {
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp), color = LightGrey)
-
-                DrawerMenuItem(
-                    title = logoutTitle,
-                    icon = Icons.AutoMirrored.Filled.ExitToApp,
-                    tint = Color.Red
-                ) {
+                HorizontalDivider(color = LightGrey, modifier = Modifier.padding(vertical = 8.dp))
+                DrawerMenuItem(title = logoutTitle, icon = Icons.AutoMirrored.Filled.ExitToApp, isDestructive = true) {
                     showLogoutDialog = true
                 }
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(20.dp))
         }
     }
 }
 
 @Composable
-fun DrawerMenuItem(
+private fun DrawerMenuItem(
     title: String,
-    icon: ImageVector,
-    tint: Color = TextColor,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    isDestructive: Boolean = false,
     onClick: () -> Unit
 ) {
     Row(
-        verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick() }
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = icon,
             contentDescription = title,
-            tint = tint,
-            modifier = Modifier.size(24.dp)
+            tint = if (isDestructive) Color.Red else ThemeBlueColor,
+            modifier = Modifier.size(22.dp)
         )
         Spacer(modifier = Modifier.width(16.dp))
         Text(
             text = title,
             fontSize = 15.sp,
             fontWeight = FontWeight.Medium,
-            color = tint
+            color = if (isDestructive) Color.Red else TextColor
         )
     }
 }

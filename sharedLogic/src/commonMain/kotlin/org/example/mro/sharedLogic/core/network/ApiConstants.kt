@@ -39,6 +39,7 @@ object ApiConstants {
     const val EDIT_SERVICE = "$BASE_URL/api/v1/service-provider/edit-service"
     const val DELETE_SERVICE = "$BASE_URL/api/v1/service-provider/delete-service"
     const val UPDATE_SERVICE_AVAILABLE = "$BASE_URL/api/v1/service-provider/update-service-available"
+    const val UPLOAD_SERVICE_IMAGE = "$BASE_URL/images/service-provider"
 
     // Buyer endpoints
     const val BUYER_PREFERENCE = "$BASE_URL/api/v1/product/buyer-preference"

@@ -2,7 +2,6 @@ package org.example.mro.ui.screens
 
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,6 +25,7 @@ import org.example.mro.sharedLogic.resources.Res
 import org.example.mro.sharedLogic.resources.*
 import org.example.mro.ui.components.MRPrimaryButton
 import org.example.mro.ui.components.MRScaffold
+import org.example.mro.ui.components.MRSnackbarHost
 import org.example.mro.ui.theme.ThemeBlueColor
 import org.example.mro.ui.utils.koinViewModel
 import org.jetbrains.compose.resources.stringResource
@@ -38,6 +38,7 @@ fun ProductDetailScreen(
 ) {
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(productId) {
         viewModel.onIntent(ProductDetailUiIntent.LoadProductDetail(productId))
@@ -47,11 +48,15 @@ fun ProductDetailScreen(
         viewModel.uiEffect.collect { effect ->
             when (effect) {
                 is ProductDetailUiEffect.CallSeller -> {
-                    val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${effect.mobileNumber}"))
-                    context.startActivity(intent)
+                    if (effect.mobileNumber.isNotBlank()) {
+                        val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${effect.mobileNumber}"))
+                        context.startActivity(intent)
+                    } else {
+                        snackbarHostState.showSnackbar("Seller contact unavailable")
+                    }
                 }
                 is ProductDetailUiEffect.ShowToast -> {
-                    Toast.makeText(context, effect.message, Toast.LENGTH_SHORT).show()
+                    snackbarHostState.showSnackbar(effect.message)
                 }
                 else -> {}
             }
@@ -60,7 +65,8 @@ fun ProductDetailScreen(
 
     MRScaffold(
         title = stringResource(Res.string.product_details_title),
-        onBackClick = onBack
+        onBackClick = onBack,
+        snackbarHost = { MRSnackbarHost(hostState = snackbarHostState) }
     ) { padding ->
         val detail = uiState.productDetail
         if (uiState.isLoading || detail == null) {
