@@ -30,7 +30,9 @@ class ProductDetailViewModel(
     fun onIntent(intent: ProductDetailUiIntent) {
         when (intent) {
             is ProductDetailUiIntent.LoadProductDetail -> loadProductDetail(intent.productId)
+            ProductDetailUiIntent.ToggleShowPrice -> _uiState.update { it.copy(isShowPriceClicked = true) }
             ProductDetailUiIntent.ToggleFavourite -> toggleFavourite()
+            ProductDetailUiIntent.FollowSeller -> followSeller()
             ProductDetailUiIntent.ContactSeller -> contactSeller()
             ProductDetailUiIntent.ClearError -> _uiState.update { it.copy(error = null) }
         }
@@ -38,11 +40,12 @@ class ProductDetailViewModel(
 
     private fun loadProductDetail(productId: String) {
         val buyerPartyId = authLocalDataSource.partyId.takeIf { it.isNotBlank() }
+        val authToken = authLocalDataSource.authToken.takeIf { it.isNotBlank() }
         viewModelScope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
-            when (val result = getProductInfoUseCase(productId, buyerPartyId)) {
+            when (val result = getProductInfoUseCase(productId, buyerPartyId, authToken)) {
                 is NetworkResult.Success -> {
-                    _uiState.update { it.copy(isLoading = false, productDetail = result.data) }
+                    _uiState.update { it.copy(isLoading = false, productDetail = result.data, isShowPriceClicked = false) }
                 }
                 is NetworkResult.Error -> {
                     _uiState.update { it.copy(isLoading = false, error = result.message) }
@@ -55,6 +58,7 @@ class ProductDetailViewModel(
     private fun toggleFavourite() {
         val detail = _uiState.value.productDetail ?: return
         val buyerPartyId = authLocalDataSource.partyId
+        val authToken = authLocalDataSource.authToken
         if (buyerPartyId.isBlank()) {
             viewModelScope.launch {
                 _uiEffect.emit(ProductDetailUiEffect.ShowToast("Please log in to add to favourites"))
@@ -64,7 +68,7 @@ class ProductDetailViewModel(
         viewModelScope.launch {
             val newFavStatus = !detail.isFavourite
             _uiState.update { it.copy(productDetail = detail.copy(isFavourite = newFavStatus)) }
-            when (val result = toggleFavouriteUseCase(detail.id, buyerPartyId)) {
+            when (val result = toggleFavouriteUseCase(detail.id, buyerPartyId, newFavStatus, authToken)) {
                 is NetworkResult.Success -> {
                     _uiEffect.emit(ProductDetailUiEffect.ShowToast(if (newFavStatus) "Added to favourites" else "Removed from favourites"))
                 }
@@ -74,6 +78,21 @@ class ProductDetailViewModel(
                 }
                 NetworkResult.Loading -> {}
             }
+        }
+    }
+
+    private fun followSeller() {
+        val detail = _uiState.value.productDetail ?: return
+        if (authLocalDataSource.partyId.isBlank()) {
+            viewModelScope.launch {
+                _uiEffect.emit(ProductDetailUiEffect.ShowToast("Please log in to follow seller"))
+            }
+            return
+        }
+        viewModelScope.launch {
+            val newFollowing = !detail.isFollowing
+            _uiState.update { it.copy(productDetail = detail.copy(isFollowing = newFollowing)) }
+            _uiEffect.emit(ProductDetailUiEffect.ShowToast(if (newFollowing) "Following ${detail.sellerName}" else "Unfollowed ${detail.sellerName}"))
         }
     }
 

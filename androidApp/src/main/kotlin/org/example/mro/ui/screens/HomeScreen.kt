@@ -345,7 +345,7 @@ fun HomeScreenContent(
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = ThemeBlueColor),
-                windowInsets = WindowInsets(0)
+                windowInsets = TopAppBarDefaults.windowInsets
             )
         }
     ) { padding ->

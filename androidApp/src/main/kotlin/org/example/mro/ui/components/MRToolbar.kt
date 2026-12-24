@@ -18,7 +18,8 @@ fun MRToolbar(
     onBackClick: (() -> Unit)? = null,
     actions: @Composable (RowScope.() -> Unit) = {},
     containerColor: Color = ThemeBlueColor,
-    contentColor: Color = Color.White
+    contentColor: Color = Color.White,
+    windowInsets: WindowInsets = TopAppBarDefaults.windowInsets
 ) {
     TopAppBar(
         title = {
@@ -47,6 +48,6 @@ fun MRToolbar(
             navigationIconContentColor = contentColor,
             actionIconContentColor = contentColor
         ),
-        windowInsets = WindowInsets(0)
+        windowInsets = windowInsets
     )
 }

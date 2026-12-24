@@ -3,6 +3,8 @@ package org.example.mro.ui.components
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -24,6 +26,7 @@ fun MRTextField(
     placeholder: String = "",
     leadingIcon: @Composable (() -> Unit)? = null,
     trailingIcon: @Composable (() -> Unit)? = null,
+    showClearIcon: Boolean = true,
     isError: Boolean = false,
     errorMessage: String? = null,
     enabled: Boolean = true,
@@ -31,6 +34,18 @@ fun MRTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default
 ) {
+    val effectiveTrailingIcon: @Composable (() -> Unit)? = trailingIcon ?: if (showClearIcon && enabled && value.isNotEmpty()) {
+        {
+            IconButton(onClick = { onValueChange("") }) {
+                Icon(
+                    imageVector = Icons.Default.Close,
+                    contentDescription = "Clear text",
+                    tint = Color.Gray
+                )
+            }
+        }
+    } else null
+
     Column(modifier = modifier.fillMaxWidth()) {
         if (!label.isNullOrBlank()) {
             Text(
@@ -47,7 +62,7 @@ fun MRTextField(
             onValueChange = onValueChange,
             placeholder = { Text(placeholder, color = Color.Gray) },
             leadingIcon = leadingIcon,
-            trailingIcon = trailingIcon,
+            trailingIcon = effectiveTrailingIcon,
             isError = isError,
             enabled = enabled,
             singleLine = singleLine,

@@ -110,6 +110,7 @@ fun MRODrawerContent(
 
     ModalDrawerSheet(
         drawerContainerColor = Color.White,
+        windowInsets = WindowInsets(0),
         modifier = Modifier.width(300.dp)
     ) {
         Column(
@@ -122,6 +123,7 @@ fun MRODrawerContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .background(ThemeBlueColor)
+                    .statusBarsPadding()
                     .clickable {
                         onCloseDrawer()
                         onNavigateToItem("profile")
@@ -227,12 +229,12 @@ fun MRODrawerContent(
 
             DrawerMenuItem(title = allProductsTitle, icon = Icons.Default.Inventory2) {
                 onCloseDrawer()
-                onNavigateToItem("buyer")
+                onNavigateToItem("my_products")
             }
 
             DrawerMenuItem(title = servicesTitle, icon = Icons.Default.Work) {
                 onCloseDrawer()
-                onNavigateToItem("service_provider")
+                onNavigateToItem("my_services")
             }
 
             DrawerMenuItem(title = chatTitle, icon = Icons.AutoMirrored.Filled.Chat) {

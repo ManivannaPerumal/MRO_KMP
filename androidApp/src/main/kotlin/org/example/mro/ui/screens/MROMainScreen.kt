@@ -11,6 +11,7 @@ import androidx.compose.material.icons.filled.Store
 import androidx.compose.material.icons.filled.Work
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -45,10 +46,12 @@ fun MROMainScreen(
     onLogout: () -> Unit,
     authLocalDataSource: AuthLocalDataSource = koinInject()
 ) {
-    var selectedTab by remember { mutableStateOf(HomeBottomTab.HOME) }
-    var showProfileScreen by remember { mutableStateOf(false) }
-    var showEnquiryScreen by remember { mutableStateOf(false) }
-    var showSubscriptionScreen by remember { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableStateOf(HomeBottomTab.HOME) }
+    var showProfileScreen by rememberSaveable { mutableStateOf(false) }
+    var showEnquiryScreen by rememberSaveable { mutableStateOf(false) }
+    var showSubscriptionScreen by rememberSaveable { mutableStateOf(false) }
+    var showSellerProductsScreen by rememberSaveable { mutableStateOf(false) }
+    var isSellerProductMode by rememberSaveable { mutableStateOf(true) }
     var activeWebViewTarget by remember { mutableStateOf<Pair<String, String>?>(null) }
     var showLoginDialog by remember { mutableStateOf(false) }
 
@@ -64,8 +67,8 @@ fun MROMainScreen(
         }
     }
 
-    // BackHandler: If WebView visible, hide webview; if Profile, Enquiry, or Subscription visible, hide them; if drawer open, close drawer; else switch to Home
-    BackHandler(enabled = activeWebViewTarget != null || showProfileScreen || showEnquiryScreen || showSubscriptionScreen || drawerState.isOpen || selectedTab != HomeBottomTab.HOME) {
+    // BackHandler: If WebView, Profile, Enquiry, Subscription, or SellerProducts visible, hide them; if drawer open, close drawer; else switch to Home
+    BackHandler(enabled = activeWebViewTarget != null || showProfileScreen || showEnquiryScreen || showSubscriptionScreen || showSellerProductsScreen || drawerState.isOpen || selectedTab != HomeBottomTab.HOME) {
         if (activeWebViewTarget != null) {
             activeWebViewTarget = null
         } else if (showProfileScreen) {
@@ -74,6 +77,8 @@ fun MROMainScreen(
             showEnquiryScreen = false
         } else if (showSubscriptionScreen) {
             showSubscriptionScreen = false
+        } else if (showSellerProductsScreen) {
+            showSellerProductsScreen = false
         } else if (drawerState.isOpen) {
             coroutineScope.launch { drawerState.close() }
         } else {
@@ -117,6 +122,12 @@ fun MROMainScreen(
         SubscriptionScreen(
             onNavigateBack = { showSubscriptionScreen = false }
         )
+    } else if (showSellerProductsScreen) {
+        SellerProductsScreen(
+            isProduct = isSellerProductMode,
+            onNavigateToProductDetail = onNavigateToProductDetail,
+            onNavigateBack = { showSellerProductsScreen = false }
+        )
     } else {
         ModalNavigationDrawer(
             drawerState = drawerState,
@@ -131,6 +142,22 @@ fun MROMainScreen(
                             "profile" -> showProfileScreen = true
                             "enquiry" -> showEnquiryScreen = true
                             "subscription" -> showSubscriptionScreen = true
+                            "my_products" -> {
+                                if (authLocalDataSource.isLoggedIn) {
+                                    isSellerProductMode = true
+                                    showSellerProductsScreen = true
+                                } else {
+                                    showLoginDialog = true
+                                }
+                            }
+                            "my_services" -> {
+                                if (authLocalDataSource.isLoggedIn) {
+                                    isSellerProductMode = false
+                                    showSellerProductsScreen = true
+                                } else {
+                                    showLoginDialog = true
+                                }
+                            }
                             "post_product" -> handleTabSelection(HomeBottomTab.POST_PRODUCT)
                             "service_provider" -> handleTabSelection(HomeBottomTab.SERVICE_PROVIDER)
                             "buyer" -> handleTabSelection(HomeBottomTab.BUYER)
@@ -143,6 +170,7 @@ fun MROMainScreen(
             }
         ) {
             Scaffold(
+                contentWindowInsets = WindowInsets(0),
                 bottomBar = {
                     NavigationBar(
                         containerColor = Color.White,
